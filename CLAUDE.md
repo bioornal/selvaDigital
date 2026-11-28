@@ -46,7 +46,7 @@ src/
 │   ├── WhyWeb.astro        — Foto real a sangre + argumento web + lista Hoy → Con tu web con mark lima
 │   ├── VisualBreak.astro   — Separador con render de producto, frase y CTA (dos usos)
 │   ├── ServicesV2.astro    — Qué resuelvo: sitios web principal; chatbot web extra con demo Impasto
-│   ├── Portfolio.astro     — 10 proyectos con KPI y stack visible (inline, sin sub-component); los de más peso primero, capturas en Cloudinary recortadas 16:10
+│   ├── Portfolio.astro     — 9 proyectos con KPI y stack visible (inline, sin sub-component); los de más peso primero, capturas en Cloudinary recortadas 16:10
 │   ├── AboutV2.astro       — Cómo trabajo: foto real, bloque lima «Trato directo conmigo» y proceso
 │   ├── Testimonios.astro   — 6 testimonios reales con avatares iniciales + KPI badge
 │   ├── ChatPreview.tsx     — Animated chat demo (client:visible)

@@ -47,7 +47,7 @@ Una sola persona que hace el sistema completo del negocio (web + cobro + caja + 
 
 ## Evidence on Hand
 
-- Portfolio real con sitios en producción y miniaturas: Impasto Pizzería, Aruma Lodge, La Casa del Lago, Iguazú Falls Lodge, Olietta Joyería, MegaMuebles, Social Core, Vip Traslados Iguazú, El Fogón Delivery (`src/components/Portfolio.astro`, `public/portfolio/`).
+- Portfolio real con sitios en producción y miniaturas: Impasto Pizzería, Aruma Lodge, La Casa del Lago, Iguazú Falls Lodge, Olietta Joyería, MegaMuebles, Recetario Napolitano, Social Core, Vip Traslados Iguazú, El Fogón Delivery (`src/components/Portfolio.astro`, `public/portfolio/`).
 - 6 testimonios y KPIs por proyecto en `Testimonios.astro` y `Portfolio.astro`. **Pendiente de verificación por el usuario:** algunos testimonios/métricas no son 100% verificables; no agregar ni inflar números, y marcar para revisión.
 - El aviso de escasez "Próxima ventana: junio 2026 · 2/3 cupos tomados" está vencido; no mostrarlo como hecho.
 - No hay logos de clientes, prensa ni certificaciones: no inventarlos.

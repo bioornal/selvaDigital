@@ -60,7 +60,7 @@
   --fs-label: 11px;
   /* Alto del encabezado fijo: lo usan el hero, el menú móvil y los saltos de ancla */
   --header-h: 76px;
-  --logo-h: 54px;
+  --logo-h: 22px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --gutter: clamp(16px, 4vw, 56px);
@@ -295,7 +295,7 @@
 
 /* Encabezado: más alto y logo más grande en escritorio */
 @media (min-width: 1024px) {
-  :root { --header-h: 92px; --logo-h: 66px; }
+  :root { --header-h: 92px; --logo-h: 30px; }
 }
 
 /* Links del menú: subrayado lima que crece desde la izquierda */

@@ -1,0 +1,8 @@
+{
+  "name": "selva-digital-logo",
+  "private": true,
+  "type": "module",
+  "description": "Generador reproducible del logo de Selva Digital (SVG, PNG, favicons y redes)",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "opentype.js": "^1.3.4" }
+}

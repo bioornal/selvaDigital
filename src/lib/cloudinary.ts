@@ -25,17 +25,19 @@ export const IMG = {
 } as const;
 
 /**
- * Logos (SelvaDigital/logo). Ojo con los nombres: "oscuro" es para fondos oscuros
- * (franja clara) y "claro" para fondos claros (franja petróleo). La web es petróleo.
- * Los SVG se sirven tal cual (sin f_auto) para que queden vectoriales.
+ * Logos (SelvaDigital/logo), logo 2026 «</> con hoja» (fuentes y generador en marca/logo/).
+ * "oscuro" = para fondos oscuros (hielo + lima); "claro" = para fondos claros (petróleo + oliva).
+ * La web es petróleo. Los SVG se sirven tal cual (sin f_auto) para que queden vectoriales.
+ * Proporción ancho/alto: horizontal 8,78 · símbolo 1,46 (para los width/height de los <img>).
  */
 export const LOGO = {
-  horizontal: `${BASE}/v1794784247/SelvaDigital/logo/selva-digital-logo-oscuro-svg.svg`,
-  isotipo: `${BASE}/v1794784242/SelvaDigital/logo/selva-digital-isotipo-oscuro-svg.svg`,
+  horizontal: `${BASE}/v1795895594/SelvaDigital/logo/logo-2026-horizontal-oscuro.svg`,
+  horizontalClaro: `${BASE}/v1795895598/SelvaDigital/logo/logo-2026-horizontal-claro.svg`,
+  isotipo: `${BASE}/v1795895596/SelvaDigital/logo/logo-2026-simbolo-oscuro.svg`,
   /** 1200×630 sobre petróleo para WhatsApp, Facebook y X. */
-  og: `${BASE}/c_pad,w_1200,h_630,b_rgb:102D35,f_jpg,q_auto/v1794784246/SelvaDigital/logo/selva-digital-logo-oscuro.png`,
+  og: `${BASE}/f_jpg,q_auto/v1795895600/SelvaDigital/logo/logo-2026-og.png`,
   /** Cuadrado para Google (schema.org logo). */
-  square: `${BASE}/c_pad,w_512,h_512,b_rgb:102D35,f_png/v1794784241/SelvaDigital/logo/selva-digital-isotipo-oscuro.png`,
+  square: `${BASE}/w_512,h_512,c_fill,f_png/v1795895602/SelvaDigital/logo/logo-2026-avatar.png`,
 } as const;
 
 /** Escala al ancho pedido sin agrandar nunca el original. */

@@ -45,7 +45,7 @@ const Header = () => {
     >
       <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
         <a href="/" className="flex shrink-0 items-center no-underline" aria-label="Selva Digital — inicio">
-          <img src={LOGO.horizontal} alt="Selva Digital" width={173} height={66} className="block h-[var(--logo-h)] w-auto" decoding="async" {...{ fetchpriority: 'high' }} />
+          <img src={LOGO.horizontal} alt="Selva Digital" width={263} height={30} className="block h-[var(--logo-h)] w-auto" decoding="async" {...{ fetchpriority: 'high' }} />
         </a>
 
         <nav className="hidden items-center gap-6 lg:flex xl:gap-9" aria-label="Principal">

@@ -9,7 +9,7 @@ interface LogoProps {
 }
 
 // Alto del logo en px según el tamaño pedido.
-const heights = { sm: 40, md: 48, lg: 56, xl: 72 }
+const heights = { sm: 22, md: 26, lg: 30, xl: 38 }
 
 export const Logo: React.FC<LogoProps> = ({ size = 'md', showText = true, className = '', asIcon = false }) => {
  const h = heights[size]
@@ -19,7 +19,7 @@ export const Logo: React.FC<LogoProps> = ({ size = 'md', showText = true, classN
    src={icon ? LOGO.isotipo : LOGO.horizontal}
    alt="Selva Digital"
    height={h}
-   width={Math.round(h * (icon ? 300 / 265 : 760 / 290))}
+   width={Math.round(h * (icon ? 1.46 : 8.78))}
    style={{ height: h, width: 'auto' }}
    className={`block object-contain ${className}`}
    decoding="async"

@@ -224,7 +224,7 @@ Resultado: en mobile todos los H2 al mismo tamaño y centrados, emerald siempre 
 - Eliminados: `Apps.astro` (integrado en Servicios), `SectionDivider.astro`, `Banner.tsx` (popup 20% off), barra de progreso, video del hero, Framer Motion en Header.
 - Admin y portal re-tematizados (modo operar), portal en voseo y primera persona.
 - Pendiente del usuario: verificar testimonios y KPIs.
-- Logo nuevo (15/11/2026): encabezado, pie, portal, favicons y og:image usan el logo "oscuro" (para fondo petróleo). Favicon SVG adaptable a pestaña clara u oscura en `public/favicon.svg`.
+- Logo 2026 (28/11/2026): «</> con hoja» + "selva.digital" en JetBrains Mono Bold convertida a curvas. Fuente de verdad y generador en `marca/logo/` (`npm install && node build.mjs`): SVG y PNG horizontal, apilado y símbolo en oscuro (hielo + lima), claro (petróleo + oliva #6E8F00), blanco y negro; favicons e imágenes para redes. En la web: `LOGO` de cloudinary.ts (SelvaDigital/logo/logo-2026-*), `public/favicon.svg`, `favicon.ico` y `apple-touch-icon.png`. Horizontal 8,78:1 → `--logo-h` 22px mobile / 30px desktop.
 
 ## Phase 12 (Precios editables + seguridad Supabase — 16/11/2026)
 - 💸 **Panel `/admin/precios`** (`AdminPrecios.tsx` + `pages/admin/precios.astro`, botón «Precios» en el dashboard): edita sólo importes (alta, abono, permanencia y pago único por plan; extra IA con abono y único; «desde» de Sistemas; mantenimiento). Muestra vista previa y el valor anterior de cada campo.

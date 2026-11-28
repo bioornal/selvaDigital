@@ -13,7 +13,7 @@ export const IMG = {
   shopTall: 'v1794783865/SelvaDigital/web/shop-modern-tall.webp',
   impasto: 'v1794783866/SelvaDigital/web/portfolio-impasto.webp',
   casaDelLago: 'v1794783866/SelvaDigital/web/portfolio-casadellago.webp',
-  olietta: 'v1794783867/SelvaDigital/web/portfolio-olietta.webp',
+  olietta: 'v1795892521/SelvaDigital/web/portfolio-olietta-v2.png',
   iguazuFalls: 'v1795891220/SelvaDigital/web/portfolio-iguazufalls-v4.png',
   recetario: 'v1795891046/SelvaDigital/web/portfolio-recetario.png',
   fogon: 'v1794783869/SelvaDigital/web/portfolio-fogon.webp',

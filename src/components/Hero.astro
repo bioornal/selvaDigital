@@ -114,8 +114,10 @@ const verbs = ['vende', 'atiende', 'responde', 'cobra'];
   }
   .hero-line { display: block; }
 
-  /* Rotor: todas las palabras apiladas en la misma celda; el ancho lo fija la más larga */
-  .hero-rotor {
+  /* Rotor: todas las palabras apiladas en la misma celda; el ancho lo fija la más larga.
+     Va con .hero-h1 delante para ganarle a `.js .mask-line { display: block }` de global.css,
+     que si no deja las palabras una al lado de la otra (y fuera de pantalla en mobile). */
+  .hero-h1 .hero-rotor {
     display: grid;
     width: max-content;
     overflow: hidden;
@@ -157,6 +159,8 @@ const verbs = ['vende', 'atiende', 'responde', 'cobra'];
 
   /* Mobile: la imagen pasa a ser un fondo tenue para que el titular gane todo el peso */
   @media (max-width: 767px) {
+    /* La palabra más larga del rotor ("RESPONDE") mide ~7em: el titular se achica para que entre entera hasta en 320px */
+    .hero-h1 { font-size: min(var(--fs-hero), calc((100vw - 2 * var(--gutter)) / 7.2)); }
     .hero-visual { right: 3vw; }
     .hero-visual img { object-position: 80% 50%; opacity: .55; }
     .hero-visual::after { background: linear-gradient(180deg, rgba(16, 45, 53, .35) 0%, rgba(16, 45, 53, .9) 70%); }

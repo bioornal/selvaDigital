@@ -5,6 +5,7 @@ import vercel from '@astrojs/vercel';
 
 export default defineConfig({
   integrations: [react(), tailwind()],
+  site: 'https://www.selvadigitalweb.com',
   output: 'server',
   adapter: vercel(),
 });

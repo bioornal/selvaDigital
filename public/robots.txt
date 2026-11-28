@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /portal
 Disallow: /api/
 
-Sitemap: https://www.selvadigital.com/sitemap.xml
+Sitemap: https://www.selvadigitalweb.com/sitemap.xml

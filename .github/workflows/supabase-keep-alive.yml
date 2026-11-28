@@ -13,7 +13,7 @@ jobs:
       - name: Ping Selva Digital keep-alive API
         run: |
           echo "Realizando ping al endpoint /api/keep-alive..."
-          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" "https://selvadigital.com.ar/api/keep-alive")
+          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" "https://www.selvadigitalweb.com/api/keep-alive")
           echo "Respuesta: $RESPONSE"
 
       - name: Ping Supabase REST API directa (Fallback)

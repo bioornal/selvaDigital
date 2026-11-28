@@ -52,7 +52,7 @@ const {
 } = Astro.props;
 const esLanding = variant === 'landing';
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://www.selvadigital.com');
+const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://www.selvadigitalweb.com');
 const googleAnalyticsId = import.meta.env.PUBLIC_GA_ID;
 // Pixel de Meta (conjunto de datos «Selva Digital Web»). El ID es público: se ve en el código
 // de cualquier página con Pixel. PUBLIC_META_PIXEL_ID en Vercel lo reemplaza si hace falta.
@@ -63,11 +63,11 @@ const schemaOrgJSON = {
   "@graph": [
     {
       "@type": "Person",
-      "@id": "https://www.selvadigital.com/#person",
+      "@id": "https://www.selvadigitalweb.com/#person",
       "name": "Christian Speziali",
       "alternateName": "Selva Digital",
       "description": "Desarrollador web freelance — diseño, desarrollo, e-commerce, sistemas a medida y chatbots con IA para PyMEs en Argentina",
-      "url": "https://www.selvadigital.com",
+      "url": "https://www.selvadigitalweb.com",
       "telephone": "+54-9-3757-652003",
       "email": "info.selvadigital@gmail.com",
       "image": "https://res.cloudinary.com/djtvjkcu6/image/upload/v1778507882/SelvaDigital/yo_perfil_ekrrxc.jpg",
@@ -82,9 +82,9 @@ const schemaOrgJSON = {
     },
     {
       "@type": "ProfessionalService",
-      "@id": "https://www.selvadigital.com/#service",
+      "@id": "https://www.selvadigitalweb.com/#service",
       "name": "Selva Digital",
-      "url": "https://www.selvadigital.com",
+      "url": "https://www.selvadigitalweb.com",
       "image": LOGO.og,
       "logo": LOGO.square,
       "telephone": "+54-9-3757-652003",
@@ -97,7 +97,7 @@ const schemaOrgJSON = {
         "addressCountry": "AR"
       },
       "areaServed": { "@type": "Country", "name": "Argentina" },
-      "provider": { "@id": "https://www.selvadigital.com/#person" },
+      "provider": { "@id": "https://www.selvadigitalweb.com/#person" },
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
         "name": "Planes y servicios",
@@ -106,11 +106,11 @@ const schemaOrgJSON = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://www.selvadigital.com/#website",
-      "url": "https://www.selvadigital.com",
+      "@id": "https://www.selvadigitalweb.com/#website",
+      "url": "https://www.selvadigitalweb.com",
       "name": "Selva Digital",
       "inLanguage": "es-AR",
-      "publisher": { "@id": "https://www.selvadigital.com/#service" }
+      "publisher": { "@id": "https://www.selvadigitalweb.com/#service" }
     }
   ]
 };

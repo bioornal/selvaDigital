@@ -42,6 +42,8 @@ interface Props {
   variant?: 'home' | 'landing';
   /** Mensaje con el que abre el botón flotante de WhatsApp. */
   waMessage?: string;
+  /** Fuera de Google (la landing de anuncios). */
+  noindex?: boolean;
 }
 
 const {
@@ -49,6 +51,7 @@ const {
   description = "Desarrollo sitios web, e-commerce, sistemas a medida y chatbots con IA que convierten visitantes en clientes. Presupuesto gratis. Iguazú, Misiones, Argentina.",
   variant = 'home',
   waMessage,
+  noindex = false,
 } = Astro.props;
 const esLanding = variant === 'landing';
 
@@ -127,6 +130,8 @@ const schemaOrgJSON = {
     <title>{title}</title>
     <meta name="description" content={description}>
     <link rel="canonical" href={canonicalURL} />
+    {/* La landing es sólo para anuncios: fuera de Google, así no compite con la home ni ensucia el «Vengo del anuncio». */}
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <ClientRouter />
     <meta name="author" content="Selva Digital">
     <meta property="og:title" content={title}>

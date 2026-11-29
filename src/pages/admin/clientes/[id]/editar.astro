@@ -1,11 +1,9 @@
 ---
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
-import ClientForm from '../../../../components/admin/ClientForm';
+import EditarCliente from '../../../../components/admin/EditarCliente';
 import AdminRouteGuard from '../../../../components/admin/AdminRouteGuard';
-import { supabaseAdmin } from '../../../../lib/supabase-server';
 
 const { id } = Astro.params;
-const { data: client } = await supabaseAdmin.from('clients').select('*').eq('id', id).single();
 ---
 
 <AdminLayout title="Editar Cliente | Panel Admin">
@@ -27,16 +25,7 @@ const { data: client } = await supabaseAdmin.from('clients').select('*').eq('id'
       </header>
 
       <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {client ? (
-          <ClientForm client={client} client:load />
-        ) : (
-          <div class="text-center py-12">
-            <p class="text-[var(--on-petrol-soft)]">Cliente no encontrado</p>
-            <a href="/admin" class="btn btn-ghost text-sm text-[var(--on-petrol-soft)] hover:text-[var(--on-petrol-soft)] mt-2 inline-block">
-              ← Volver al dashboard
-            </a>
-          </div>
-        )}
+        <EditarCliente clientId={id ?? ''} client:load />
       </main>
     </div>
   </AdminRouteGuard>

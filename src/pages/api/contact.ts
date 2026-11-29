@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { Resend } from 'resend';
+import { escapeHtml } from '../../lib/html';
 
 interface ContactForm {
   nombre: string;
@@ -16,14 +17,6 @@ const modalidadLabels: Record<string, string> = {
   unico: 'Pago único',
   nose: 'Todavía no sabe',
 };
-
-function escapeHtml(text: string): string {
-  const map: Record<string, string> = {
-    '&': '&amp;', '<': '&lt;', '>': '&gt;',
-    '"': '&quot;', "'": '&#039;'
-  };
-  return text.replace(/[&<>"']/g, char => map[char]);
-}
 
 function isValidEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

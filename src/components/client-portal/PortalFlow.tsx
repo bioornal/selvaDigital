@@ -4,6 +4,7 @@ import {
   LogOut, FileText, Palette, ArrowRight, Send, Sparkles, Lock, ShieldCheck, Zap
 } from 'lucide-react'
 import { supabaseDb, setClientCodeHeader } from '../../lib/supabase'
+import { normalizarCodigoPortal } from '../../lib/codigo-portal'
 import type { Client, ClientBrandInfo, UploadedFile } from '../../types/admin'
 import Button from './ui/button'
 import Card from './ui/card'
@@ -38,7 +39,7 @@ function PortalFlowContent() {
     const params = new URLSearchParams(window.location.search)
     const codeParam = params.get('code')
     if (codeParam) {
-      const code = codeParam.trim().toUpperCase()
+      const code = normalizarCodigoPortal(codeParam)
       setActiveCode(code)
       validateCode(code)
     } else {
@@ -79,11 +80,11 @@ function PortalFlowContent() {
   // 3. Handle manual login/access submit
   const handleAccessSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!accessCodeInput.trim()) {
+    const code = normalizarCodigoPortal(accessCodeInput)
+    if (!code) {
       setError('Ingresá tu código de acceso.')
       return
     }
-    const code = accessCodeInput.trim().toUpperCase()
     setActiveCode(code)
     // Update URL query param without reloading
     window.history.replaceState({}, '', `${window.location.pathname}?code=${code}`)
@@ -195,15 +196,15 @@ function PortalFlowContent() {
 
     return (
       <div className="flex-1 flex flex-col min-h-screen">
-        <header className="px-6 sm:px-8 py-5 flex justify-between items-center max-w-7xl w-full mx-auto">
-          <Logo size="sm" />
+        <header className="px-6 sm:px-8 py-5 flex justify-between items-center max-w-7xl w-full mx-auto max-[359px]:gap-2 max-[359px]:px-4">
+          <Logo size="sm" className="max-[359px]:max-w-[55%]" />
           <a
             href="/admin"
             className="text-xs font-semibold text-[var(--on-petrol-soft)] hover:text-[var(--on-petrol-soft)] transition-colors flex items-center gap-1.5 group"
           >
-            <Lock className="w-3.5 h-3.5" />
-            Acceso Administrativo
-            <ArrowRight className="w-3 h-3 opacity-0 -ml-1 group-hover:opacity-100 group-hover:ml-0 transition-all" />
+            <Lock className="w-3.5 h-3.5 shrink-0" />
+            <span>Acceso Administrativo</span>
+            <ArrowRight className="w-3 h-3 opacity-0 -ml-1 group-hover:opacity-100 group-hover:ml-0 transition-all max-[359px]:hidden" />
           </a>
         </header>
 
@@ -268,12 +269,12 @@ function PortalFlowContent() {
                     required
                     value={accessCodeInput}
                     onChange={(e) => {
-                      const formatted = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12)
+                      const formatted = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '')
                       setAccessCodeInput(formatted)
                       if (error) setError('')
                     }}
-                    placeholder="SELVA-XXXX"
-                    className="text-center text-lg font-mono tracking-wider font-bold !py-3.5 uppercase"
+                    placeholder="SELVA-XXXX-XXXX-XXXX-XXXX"
+                    className="text-center max-[359px]:!text-xs sm:!text-lg font-mono sm:tracking-wider font-bold !py-3.5 uppercase"
                     autoFocus
                   />
 

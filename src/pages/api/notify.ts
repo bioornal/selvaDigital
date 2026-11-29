@@ -1,54 +1,85 @@
 import type { APIRoute } from 'astro';
 import { Resend } from 'resend';
-import { createClient } from '@supabase/supabase-js';
+import { adminDb, json } from '../../lib/admin-db';
+import { escapeHtml } from '../../lib/html';
+import { SITE_URL } from '../../lib/constants';
+
+// Estados en los que ya se avisó (o el proyecto pasó de largo): no se reenvía nada.
+type FilaCliente = { id: string; name: string | null; project_type: string | null; access_code: string | null; status: string };
+
+const YA_NOTIFICADO = ['deploy', 'finalizado'];
 
 export const POST: APIRoute = async ({ request }) => {
   const RESEND_API_KEY = import.meta.env.RESEND_API_KEY || process.env.RESEND_API_KEY;
   const WEBHOOK_URL = import.meta.env.NOTIFICATION_WEBHOOK_URL || process.env.NOTIFICATION_WEBHOOK_URL;
   const EMAIL_TO = import.meta.env.NOTIFICATION_EMAIL_TO || process.env.NOTIFICATION_EMAIL_TO || import.meta.env.CONTACT_EMAIL || process.env.CONTACT_EMAIL;
-  const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL;
-  const SUPABASE_SERVICE_ROLE_KEY = import.meta.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   try {
-    const body = await request.json();
-    const { projectId, projectName, accessCode, serviceType } = body;
+    const body = await request.json().catch(() => null);
+    const projectId = body?.projectId;
+    const accessCode = body?.accessCode;
 
-    if (!projectName || !accessCode || !projectId) {
-      return new Response(JSON.stringify({ error: 'Faltan campos obligatorios' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' }
-      });
+    if (
+      typeof projectId !== 'string' || typeof accessCode !== 'string' ||
+      !projectId || projectId.length > 64 ||
+      !accessCode.trim() || accessCode.length > 64
+    ) {
+      return json({ error: 'Datos inválidos' }, 400);
     }
 
-    const results: { webhook?: boolean; email?: boolean; statusUpdated?: boolean } = {};
-    const origin = request.headers.get('origin') || '';
+    // 0. Verificar que el código de acceso corresponde a ese cliente (service role).
+    const { data: clienteRow, error: lookupError } = await adminDb
+      .from('clients')
+      .select('*')
+      .eq('id', projectId)
+      .eq('access_code', accessCode.trim().toUpperCase())
+      .maybeSingle();
 
-    // 0. Update Client Status to 'deploy' securely on the server
-    if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
-      try {
-        const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-          auth: { persistSession: false }
-        });
-        const { error: updateError } = await supabaseAdmin
-          .from('clients')
-          .update({ status: 'deploy' })
-          .eq('id', projectId);
+    const cliente = clienteRow as unknown as FilaCliente | null;
 
-        results.statusUpdated = !updateError;
-        if (updateError) {
-          console.error('Error updating status in DB:', updateError);
-        }
-      } catch (err) {
-        console.error('Error updating status on server:', err);
-        results.statusUpdated = false;
-      }
+    if (lookupError) {
+      console.error('Notify: error buscando cliente:', lookupError.message);
+      return json({ error: 'Error interno del servidor' }, 500);
     }
+    if (!cliente) {
+      return json({ error: 'No autorizado' }, 403);
+    }
+
+    // Idempotente: si ya estaba en deploy o más avanzado, no se reenvía.
+    if (YA_NOTIFICADO.includes(cliente.status)) {
+      return json({ success: true, alreadyNotified: true }, 200);
+    }
+
+    // Marcar 'deploy' sólo si sigue sin estarlo (evita doble aviso por carreras).
+    const { data: actualizado, error: updateError } = await adminDb
+      .from('clients')
+      .update({ status: 'deploy' } as never)
+      .eq('id', cliente.id)
+      .not('status', 'in', '(deploy,finalizado)')
+      .select('id');
+
+    if (updateError) {
+      console.error('Notify: error actualizando estado:', updateError.message);
+      return json({ error: 'Error interno del servidor' }, 500);
+    }
+    if (!actualizado || actualizado.length === 0) {
+      return json({ success: true, alreadyNotified: true }, 200);
+    }
+
+    const results: { webhook?: boolean; email?: boolean; statusUpdated?: boolean } = { statusUpdated: true };
+    // Datos del registro de la base, no del body.
+    const projectName = String(cliente.name ?? '');
+    const code = String(cliente.access_code ?? '');
+    const serviceType = String(cliente.project_type ?? '');
+    const safeName = escapeHtml(projectName);
+    const safeCode = escapeHtml(code);
+    const safeService = escapeHtml(serviceType);
 
     // 1. Send Webhook Notification
     if (WEBHOOK_URL) {
       const message = `🔔 **[SelvaUploader] Carga de Cliente Finalizada**\n\n` +
                       `• **Cliente/Empresa:** ${projectName}\n` +
-                      `• **Código de Acceso:** \`${accessCode}\`\n` +
+                      `• **Código de Acceso:** \`${code}\`\n` +
                       `• **Servicio Contratado:** ${serviceType}\n` +
                       `• **Estatus del Portal:** Completado / Listo para Deploy\n\n` +
                       `Accede a tu panel para descargar los activos y ver los detalles.`;
@@ -76,7 +107,7 @@ export const POST: APIRoute = async ({ request }) => {
         const { error: sendError } = await resend.emails.send({
           from: 'SelvaUploader <onboarding@resend.dev>',
           to: EMAIL_TO,
-          subject: `🔔 ¡Carga Finalizada! Cliente: ${projectName}`,
+          subject: `🔔 ¡Carga Finalizada! Cliente: ${projectName.replace(/\s+/g, ' ')}`,
           html: `
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#E8F7F5" style="width: 100%; background-color: #E8F7F5; border-collapse: collapse; border-radius: 0; font-family: Arial, Helvetica, sans-serif; color: #102D35;">
           <tr>
@@ -88,25 +119,25 @@ export const POST: APIRoute = async ({ request }) => {
                 <tr>
                   <td style="padding: 24px; border-radius: 0; font-family: Arial, Helvetica, sans-serif; color: #102D35; line-height: 1.6;">
 <h2 style="color: #102D35; margin-top: 0;">¡Nueva carga completada!</h2>
-              <p>El cliente <strong>${projectName}</strong> ha finalizado el proceso de carga de activos e información en su portal.</p>
+              <p>El cliente <strong>${safeName}</strong> ha finalizado el proceso de carga de activos e información en su portal.</p>
               <hr style="border: 0; border-top: 1px solid #C8D6D6; margin: 20px 0;" />
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; border-radius: 0;">
                 <tr>
                   <td style="padding: 6px 0; color: #4D6369; font-weight: bold; width: 150px;">Cliente:</td>
-                  <td style="padding: 6px 0; color: #102D35;">${projectName}</td>
+                  <td style="padding: 6px 0; color: #102D35;">${safeName}</td>
                 </tr>
                 <tr>
                   <td style="padding: 6px 0; color: #4D6369; font-weight: bold;">Código de Acceso:</td>
-                  <td style="padding: 6px 0; color: #102D35; font-family: Arial, Helvetica, sans-serif;">${accessCode}</td>
+                  <td style="padding: 6px 0; color: #102D35; font-family: Arial, Helvetica, sans-serif;">${safeCode}</td>
                 </tr>
                 <tr>
                   <td style="padding: 6px 0; color: #4D6369; font-weight: bold;">Servicio:</td>
-                  <td style="padding: 6px 0; color: #102D35; text-transform: capitalize;">${serviceType}</td>
+                  <td style="padding: 6px 0; color: #102D35; text-transform: capitalize;">${safeService}</td>
                 </tr>
               </table>
               <hr style="border: 0; border-top: 1px solid #C8D6D6; margin: 20px 0;" />
               <p style="margin-bottom: 0; text-align: center;">
-                <a href="${origin}/admin" style="display: inline-block; background-color: #D9FA57; color: #102D35; font-weight: bold; padding: 10px 20px; border-radius: 0; text-decoration: none;">
+                <a href="${SITE_URL}/admin" style="display: inline-block; background-color: #D9FA57; color: #102D35; font-weight: bold; padding: 10px 20px; border-radius: 0; text-decoration: none;">
                   Ir al Panel de Administración
                 </a>
               </p>
@@ -131,9 +162,6 @@ export const POST: APIRoute = async ({ request }) => {
     });
   } catch (err) {
     console.error('Notification API Error:', err);
-    return new Response(JSON.stringify({ error: (err as Error).message || 'Error interno del servidor' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    return json({ error: 'Error interno del servidor' }, 500);
   }
 };

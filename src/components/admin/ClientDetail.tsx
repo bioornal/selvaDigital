@@ -4,6 +4,7 @@ import { statusLabels } from '../../types/admin';
 import { messageTemplates, renderTemplate } from '../../lib/templates';
 import { adminFetch } from '../../lib/admin-fetch';
 import { variablesCliente } from '../../lib/mensajes-cobro';
+import { generarCodigoPortal } from '../../lib/codigo-portal';
 import ServicioCobros from './ServicioCobros';
 import {
   ArrowLeft, Send, MessageSquare, CheckCircle, Clock, AlertCircle,
@@ -181,8 +182,8 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
   // Helper functions for client portal materials
   async function handleGenerateAccessCode() {
     if (!client) return;
-    const generated = 'SELVA-' + Math.floor(1000 + Math.random() * 9000).toString();
     try {
+      const generated = generarCodigoPortal();
       const res = await adminFetch(`/api/admin/clients/${client.id}`, {
         method: 'PUT',
         body: JSON.stringify({ access_code: generated }),
@@ -423,7 +424,7 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
             )}
             <div>
               <span className="text-[var(--on-petrol-soft)] block text-xs">Código de Acceso Portal</span>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="flex flex-wrap items-center gap-2 mt-1">
                 {client.access_code ? (
                   <>
                     <span className="text-[var(--lime)] font-mono font-bold bg-[var(--petrol-deep)] border border-[var(--lime)] px-2 py-0.5 text-xs">{client.access_code}</span>

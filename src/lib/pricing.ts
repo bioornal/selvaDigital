@@ -141,9 +141,7 @@ export const CONDICIONES = {
     ],
     vencimiento: 'El abono vence cada mes el mismo día en que arrancamos (si ese día no existe en el mes, el último día). Se paga por transferencia y me mandás el comprobante.',
     aguante: `Si se pasa el vencimiento, tenés ${DIAS_AGUANTE} días de margen para pagar sin cortes. Desde el día ${DIAS_AGUANTE + 1} sin pago, el sitio se da de baja y se apaga. Para reactivarlo, pagás lo adeudado y vuelve a estar online.`,
-    baja: 'Después de la permanencia mínima te das de baja cuando quieras, avisando antes de tu próximo vencimiento por WhatsApp o email. Al darte de baja el sitio se apaga, salvo que te lo quedes.',
-    /** Salida del abono: comprar el sitio descontando lo ya pagado. */
-    pasarAUnico: 'Si querés quedarte con el sitio, te lo vendo y te descuento todo lo que ya pagaste de abono.',
+    baja: 'Después de la permanencia mínima te das de baja cuando quieras, avisando antes de tu próximo vencimiento por WhatsApp o email. El abono es un servicio, como internet o la luz: si te das de baja o dejás de pagar, el sitio se apaga.',
     dominio: 'El dominio se registra a tu nombre y lo pagás vos. El dominio, los textos y las imágenes son siempre tuyos.',
     ajuste: 'El abono se actualiza cada 3 meses según la inflación (IPC del INDEC) y te aviso con 30 días de anticipación.',
     noPromete: 'El abono cubre el sitio y el soporte; no garantiza ventas, posicionamiento ni cantidad de consultas.',
@@ -168,9 +166,6 @@ export const TRANQUILIDAD = 'Te respondo en menos de 24 h hábiles. No pagás na
 
 /** Lo que se paga como mínimo con abono: alta + meses de permanencia. */
 export const totalMinimo = (plan: PlanWeb) => plan.abono.alta + plan.abono.mensual * plan.abono.permanenciaMeses;
-
-/** Cuántos meses de abono equivalen al pago único (descontando el alta). */
-export const mesesEquivalentes = (plan: PlanWeb) => Math.round((plan.unico - plan.abono.alta) / plan.abono.mensual);
 
 /** Mensaje de WhatsApp con el plan y la modalidad que vio el visitante. */
 export function mensajePlan(plan: Plan, modalidad: Exclude<Modalidad, 'proyecto'>): string {

@@ -16,3 +16,9 @@ drop policy if exists "precios_lectura_publica" on public.site_settings;
 create policy "precios_lectura_publica" on public.site_settings
   for select to anon, authenticated
   using (key = 'precios');
+
+-- En este proyecto las tablas nuevas no reciben permisos por defecto:
+-- anon/authenticated sólo leen; escribe únicamente la service role.
+revoke all on public.site_settings from anon, authenticated;
+grant select on public.site_settings to anon, authenticated;
+grant all on public.site_settings to service_role;

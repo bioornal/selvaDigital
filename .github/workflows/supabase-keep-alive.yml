@@ -1,26 +1,55 @@
 name: Supabase Keep-Alive Ping
 
+# Supabase (plan gratis) pausa el proyecto tras 7 días sin actividad.
+# Esto le hace una consulta por día, independiente del cron de Vercel.
+# Si el ping falla, el job falla y GitHub te manda un email: así te enterás
+# antes de que se pause.
+#
+# Secretos del repo (Settings → Secrets and variables → Actions):
+#   CRON_SECRET               mismo valor que en Vercel (obligatorio)
+#   PUBLIC_SUPABASE_URL       opcional, ping directo de respaldo
+#   PUBLIC_SUPABASE_ANON_KEY  opcional, ping directo de respaldo
+
 on:
   schedule:
-    # Se ejecuta 2 veces al día (06:00 UTC y 18:00 UTC)
-    - cron: '0 6,18 * * *'
-  workflow_dispatch: # Permite ejecución manual desde GitHub Actions UI
+    - cron: '0 12 * * *' # una vez por día, 09:00 en Argentina
+  workflow_dispatch:
 
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
     steps:
-      - name: Ping Selva Digital keep-alive API
+      - name: Ping /api/keep-alive (consulta real a la base)
         run: |
-          echo "Realizando ping al endpoint /api/keep-alive..."
-          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" "https://www.selvadigitalweb.com/api/keep-alive")
-          echo "Respuesta: $RESPONSE"
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Falta el secreto CRON_SECRET en GitHub."
+            exit 1
+          fi
+          status=$(curl -s -o respuesta.json -w "%{http_code}" --max-time 60 --retry 2 --retry-delay 20 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "https://www.selvadigitalweb.com/api/keep-alive")
+          echo "HTTP $status"
+          cat respuesta.json; echo
+          if [ "$status" != "200" ]; then
+            echo "::error::El keep-alive respondió $status. Revisá si Supabase está pausado."
+            exit 1
+          fi
 
-      - name: Ping Supabase REST API directa (Fallback)
-        if: ${{ secrets.PUBLIC_SUPABASE_URL != '' && secrets.PUBLIC_SUPABASE_ANON_KEY != '' }}
+      - name: Ping directo a Supabase (respaldo)
+        if: always()
         run: |
-          echo "Realizando ping directo a la REST API de Supabase..."
-          curl -s -X GET "${{ secrets.PUBLIC_SUPABASE_URL }}/rest/v1/clients?select=id&limit=1" \
-            -H "apikey: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}"
-          echo "Ping directo completado."
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Sin PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY: se omite."
+            exit 0
+          fi
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/site_settings?select=key&limit=1")
+          echo "HTTP $status"
+          [ "$status" = "200" ] || { echo "::error::Supabase respondió $status."; exit 1; }

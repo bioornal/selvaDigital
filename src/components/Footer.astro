@@ -4,18 +4,18 @@ import WaIcon from './ui/WaIcon';
 import { LOGO } from '../lib/cloudinary';
 const cols = [
   { title: 'Servicios', items: [
-    { label: 'Sitios web', href: '#servicios' }, { label: 'E-commerce', href: '#servicios' },
-    { label: 'Sistemas a medida', href: '#servicios' }, { label: 'Chatbots IA', href: '#servicios' }, { label: 'SEO local', href: '#servicios' },
+    { label: 'Sitios web', href: '/#servicios' }, { label: 'E-commerce', href: '/#servicios' },
+    { label: 'Sistemas a medida', href: '/#servicios' }, { label: 'Chatbots IA', href: '/#servicios' }, { label: 'SEO local', href: '/#servicios' },
   ] },
   { title: 'Sitio', items: [
-    { label: 'Cómo trabajo', href: '#sobre' }, { label: 'Trabajos', href: '#portfolio' },
-    { label: 'Testimonios', href: '#testimonios' }, { label: 'Planes y precios', href: '#planes' }, { label: 'Preguntas frecuentes', href: '#faq' },
+    { label: 'Cómo trabajo', href: '/#sobre' }, { label: 'Trabajos', href: '/#portfolio' },
+    { label: 'Testimonios', href: '/#testimonios' }, { label: 'Planes y precios', href: '/#planes' }, { label: 'Preguntas frecuentes', href: '/#faq' },
   ] },
 ];
 ---
 <footer class="on-petrol site-footer">
   <div class="wrap">
-    <a href="#hero" class="footer-brand" aria-label="Selva Digital — inicio"><img src={LOGO.horizontal} alt="Selva Digital" width="316" height="36" loading="lazy" decoding="async" /></a>
+    <a href="/#hero" class="footer-brand" aria-label="Selva Digital — inicio"><img src={LOGO.horizontal} alt="Selva Digital" width="316" height="36" loading="lazy" decoding="async" /></a>
     <div class="footer-invitation">
       <a class="btn btn-primary" href={whatsappLink('¡Hola Christian! Quiero que mi negocio atienda solo. ¿Me pasás más info?')} target="_blank" rel="noopener noreferrer"><WaIcon size={19} />Escribime por WhatsApp</a>
     </div>
@@ -29,10 +29,10 @@ const cols = [
       </div>
       {cols.map(col => <nav aria-label={col.title}><h2 class="mono">{col.title}</h2><ul>{col.items.map(item => <li><a href={item.href}>{item.label}</a></li>)}</ul></nav>)}
       <div>
-        <h2 class="mono"><a href="#contacto">Contacto</a></h2>
+        <h2 class="mono"><a href="/#contacto">Contacto</a></h2>
       </div>
     </div>
-    <div class="footer-bottom mono"><p>© 2026 Selva Digital · Iguazú, Misiones, Argentina</p><span><a class="link" href="/condiciones">Condiciones</a> · <a class="link" href="/portal">Portal clientes</a></span></div>
+    <div class="footer-bottom mono"><p>© {new Date().getFullYear()} Selva Digital · Iguazú, Misiones, Argentina</p><span><a class="link" href="/condiciones">Condiciones</a> · <a class="link" href="/portal">Portal clientes</a></span></div>
   </div>
 </footer>
 <style>

@@ -320,6 +320,10 @@ const preguntas = [
     text-wrap: initial;
   }
   .lp-h1 .mask-line { display: block; padding-bottom: .04em; }
+  @media (width < 360px) {
+    .lp-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .lp-h1 { font-size: var(--fs-feature); overflow-wrap: anywhere; }
+  }
 
   /* Marcador lima que barre detrás de «sin pagar todo de golpe» */
   .hl { position: relative; display: inline-block; padding: 0 .1em; margin-left: -.1em; }

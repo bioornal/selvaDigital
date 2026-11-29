@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+
+import Layout from '../layouts/Layout.astro';
+import WaIcon from '../components/ui/WaIcon';
+import { whatsappLink } from '../lib/constants';
+
+const whatsapp = whatsappLink('¡Hola Christian! Buscaba una página de tu sitio y no la encontré. ¿Me ayudás?');
+---
+
+<Layout title="Página no encontrada | Selva Digital" noindex>
+  <section class="section on-petrol" aria-labelledby="error-title">
+    <div class="wrap">
+      <p class="mono mb-4">Error 404</p>
+      <h1 id="error-title" class="h2 mb-5">No encontré esa página.</h1>
+      <p class="lede mb-8">Volvé al inicio o escribime si necesitás ayuda.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="/" class="btn btn-primary">Volver al inicio</a>
+        <a href={whatsapp} class="btn btn-ghost" target="_blank" rel="noopener noreferrer">
+          <WaIcon size={20} />
+          Escribime por WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

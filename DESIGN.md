@@ -265,7 +265,7 @@ Punto fuerte: sitios web y digitalización del negocio. El chatbot propio integr
 | Trabajos | profundo | Selector lista/visor desktop y fila deslizable mobile; «Abrilos y probalos.» con marcador lima y enlaces reales |
 | Qué resuelvo | hielo | Sitios web como servicio principal; chatbot web como extra con demo de Impasto |
 | Cómo trabajo / AboutV2 | profundo | Foto real, bloque raised/hairline de disponibilidad con sello circular lima, compromisos y cuatro pasos |
-| Testimonios | petróleo | Cita principal y secundarias; métricas pendientes de verificar |
+| Testimonios | — | Quitada el 29/11/2026 (eran inventados); vuelve sólo con testimonios reales y permiso |
 | VisualBreak / sep-live | render de producto | «Todo lo que ves acá está funcionando.» |
 | Precios | hielo | ARS, tabs «Páginas web» / «Sistemas para tu negocio»; webs sólo alta + abono, condiciones plegadas en details; extra Asistente con IA; sistemas por problema con proceso en 4 pasos |
 | FAQ | petróleo | Heading y acordeón |
@@ -359,7 +359,7 @@ Overrides .admin-body/.portal-body: botones mínimo 36px, padding 7px 14px, 14px
 
 Paneles portal panel-deep / panel-raised / panel-rule: tono y borde sutil, sin sombra. Padding sm 16/20px, md 24/28px, lg 32/40px según breakpoint sm. Variante glass del botón mapea a ghost; gradientBorder de Card a línea plana: sus nombres no autorizan vidrio ni gradientes. Uploader con miniaturas, estados y progreso explícito. Badges de metadatos mono mayúscula con borde; toast rectangular con SVG, título/cierre, máximo 420px y duración predeterminada 4000ms.
 
-**Deriva no canonizada ni reparada:** admin/portal contienen #9FD8E0 en información, spinners/estados y progress-fill; Progress aplica lima directamente incluso a warning. Warning también colorea badges y el icono de propuestas del dashboard; error colorea acciones destructivas. Se registra lo existente sin convertirlo en cuarta tinta de marca ni ampliar la restricción de semánticos a mensajes. Tailwind conserva paletas/fuentes anteriores; el PNG de marca externo sigue esmeralda aunque Header/Footer usan tipografía. Capturas del portal muestran copy previo («equipo», «Sube»); no heredar esas expresiones. Testimonios y KPIs siguen pendientes de verificación del usuario.
+**Deriva no canonizada ni reparada:** admin/portal contienen #9FD8E0 en información, spinners/estados y progress-fill; Progress aplica lima directamente incluso a warning. Warning también colorea badges y el icono de propuestas del dashboard; error colorea acciones destructivas. Se registra lo existente sin convertirlo en cuarta tinta de marca ni ampliar la restricción de semánticos a mensajes. Tailwind conserva paletas/fuentes anteriores; el PNG de marca externo sigue esmeralda aunque Header/Footer usan tipografía. Capturas del portal muestran copy previo («equipo», «Sube»); no heredar esas expresiones.
 
 ## Do's and Don'ts
 
@@ -378,7 +378,7 @@ Paneles portal panel-deep / panel-raised / panel-rule: tono y borde sutil, sin s
 - Don't — Recuperar esmeralda, cian eléctrico, violeta o fuentes heredadas de Tailwind como identidad activa.
 - Don't — Pintar botones con lima o usar texto lima sobre claro; marcadores y sellos llevan texto petróleo.
 - Don't — Usar fotos de personas o lugares generadas por IA.
-- Don't — Inventar testimonios, métricas, logos ni escasez; los testimonios y KPIs existentes requieren verificación del usuario.
+- Don't — Inventar testimonios, métricas, logos ni escasez; los que había eran inventados y se quitaron el 29/11/2026.
 - Don't — Extender colores semánticos de error/advertencia a decoración o identidad de marca.
 
 Fuentes: src/styles/global.css, tailwind.config.js, src/layouts/Layout.astro, componentes de home, src/layouts/AdminLayout.astro, src/pages/portal.astro, src/styles/portal.css y componentes admin/** y client-portal/**. Actualizar desde código y separar excepciones de reglas durables.

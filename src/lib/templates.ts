@@ -190,6 +190,26 @@ Después seguimos en contacto igual, no desaparezco 😉
 Gracias por confiar 🙏`,
   },
   {
+    id: 'pedido-testimonio',
+    name: 'Pedido de testimonio',
+    phase: 6,
+    description: 'Unas semanas después de entregar: pedir 2-3 frases y permiso para publicarlas con nombre, negocio y link.',
+    variables: ['NOMBRE'],
+    content: `¡Hola {NOMBRE}! ¿Cómo te va con la web? 🙌
+
+Quería pedirte un favor, sin compromiso: si tenés ganas, ¿me escribís 2 o 3 frases sobre cómo te fue? Qué tenías antes, qué cambió y cómo fue trabajar conmigo. Con tus palabras, como si se lo contaras a un conocido.
+
+Si me das el OK, lo publicaría en mi web con:
+• tu nombre
+• el nombre de tu negocio
+• el link a tu sitio
+• tu foto, sólo si querés mandarme una
+
+Si preferís que no, no pasa nada y seguimos igual. Y si lo publico, antes te muestro cómo queda y lo cambio o lo saco cuando me lo pidas.
+
+Gracias por confiar en mí 🙏`,
+  },
+  {
     id: 'recordatorio-vencimiento',
     name: 'Cobro: recordatorio de vencimiento',
     phase: 99,

@@ -1,0 +1,182 @@
+---
+// Política de privacidad (Ley 25.326 de Protección de los Datos Personales, Argentina).
+// Misma estructura visual que /condiciones.
+export const prerender = true;
+
+import Layout from '../layouts/Layout.astro';
+import WaIcon from '../components/ui/WaIcon';
+import { LOGO } from '../lib/cloudinary';
+import { whatsappLink, WHATSAPP_URL, CONTACT_EMAIL } from '../lib/constants';
+
+const ACTUALIZADO = '29/11/2026';
+const WA = whatsappLink('¡Hola Christian! Leí la política de privacidad y tengo una consulta.');
+
+const indice = [
+  { id: 'quien', titulo: 'Quién es el responsable' },
+  { id: 'datos', titulo: 'Qué datos junto' },
+  { id: 'para-que', titulo: 'Para qué los uso' },
+  { id: 'terceros', titulo: 'Con quién los comparto' },
+  { id: 'tiempo', titulo: 'Cuánto tiempo los guardo' },
+  { id: 'derechos', titulo: 'Tus derechos' },
+  { id: 'cookies', titulo: 'Cookies y anuncios' },
+  { id: 'cambios', titulo: 'Cambios a esta política' },
+];
+---
+
+<Layout
+  variant="landing"
+  title="Política de privacidad | Selva Digital"
+  description="Qué datos personales junto cuando me escribís o usás el portal, para qué los uso, con quién los comparto y cómo ejercer tus derechos (Ley 25.326)."
+>
+  <header slot="header" class="cd-header on-petrol">
+    <div class="wrap cd-header-row">
+      <a href="/" class="cd-logo" aria-label="Selva Digital — ir al inicio">
+        <img src={LOGO.horizontal} alt="Selva Digital" width="263" height="30" decoding="async" />
+      </a>
+      <a href="/" class="link cd-back mono">← Inicio</a>
+    </div>
+  </header>
+
+  <main class="cd-main">
+    <div class="wrap cd-wrap">
+      <p class="mono cd-kicker">Política de privacidad</p>
+      <h1 class="cd-h1">Qué hago con tus datos.</h1>
+      <p class="cd-lede">
+        Junto lo mínimo para responderte y hacer el trabajo. No vendo tus datos ni los uso para nada que no esté acá.
+      </p>
+      <p class="mono cd-updated">Última actualización: {ACTUALIZADO}</p>
+
+      <nav class="cd-index" aria-label="Secciones">
+        <ol>
+          {indice.map((s) => <li><a href={`#${s.id}`}>{s.titulo}</a></li>)}
+        </ol>
+      </nav>
+
+      <section id="quien" class="cd-section" aria-labelledby="t-quien">
+        <h2 id="t-quien">Quién es el responsable</h2>
+        <p>Christian Speziali, que trabaja como Selva Digital, en Puerto Iguazú, Misiones, Argentina. Soy quien decide qué datos se juntan y para qué. Para cualquier consulta sobre esto, escribime a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+      </section>
+
+      <section id="datos" class="cd-section" aria-labelledby="t-datos">
+        <h2 id="t-datos">Qué datos junto</h2>
+        <h3>Formulario de contacto</h3>
+        <p>Nombre, email, tipo de proyecto, presupuesto estimado y el mensaje que escribas. Me llegan por email a través de Resend y no se guardan en una base de datos de la web.</p>
+        <h3>WhatsApp</h3>
+        <p>Cuando me escribís por WhatsApp veo tu número y lo que me cuentes. Si hacés clic en un botón de WhatsApp de la web, se le avisa a Google Analytics y al Píxel de Meta que hubo un clic (sin tu número), para saber qué botón funciona.</p>
+        <h3>Medición de la web y de los anuncios</h3>
+        <p>Uso Google Analytics y el Píxel de Meta, que usan cookies. Reciben datos de navegación (páginas que visitás, dispositivo, navegador, ubicación aproximada, desde dónde llegaste) y, si llegás desde un anuncio, datos de ese anuncio. No les paso tu nombre ni tu email.</p>
+        <h3>Clientes del portal</h3>
+        <p>Si trabajamos juntos y entrás al portal, guardo los datos del negocio que me das (nombre, teléfono, email, información de marca) y los archivos que subís. Todo queda en Supabase, accesible sólo para mí y para vos con tu código.</p>
+      </section>
+
+      <section id="para-que" class="cd-section" aria-labelledby="t-para-que">
+        <h2 id="t-para-que">Para qué los uso</h2>
+        <ul>
+          <li>Responder tus consultas y armarte un presupuesto.</li>
+          <li>Hacer el trabajo que me contrates y comunicarme con vos durante el proyecto.</li>
+          <li>Medir cómo se usa la web y mejorar los anuncios.</li>
+        </ul>
+        <p>No los uso para otra cosa ni te mando publicidad que no pediste.</p>
+      </section>
+
+      <section id="terceros" class="cd-section" aria-labelledby="t-terceros">
+        <h2 id="t-terceros">Con quién los comparto</h2>
+        <p>No vendo ni cedo tus datos. Para que la web funcione uso proveedores que los procesan por mi cuenta:</p>
+        <ul>
+          <li><strong>Google</strong> (Analytics): medición de visitas.</li>
+          <li><strong>Meta</strong> (Píxel): medición de anuncios en Instagram y Facebook.</li>
+          <li><strong>Resend</strong>: envío de los mensajes del formulario a mi email.</li>
+          <li><strong>Supabase</strong>: base de datos y archivos del portal de clientes.</li>
+          <li><strong>Vercel</strong>: hosting de la web.</li>
+          <li><strong>Cloudinary</strong>: entrega de las imágenes del sitio.</li>
+        </ul>
+        <p>Estos proveedores tienen sus servidores fuera de Argentina, así que tus datos pueden procesarse en otros países. Cada uno tiene su propia política de privacidad. Además, puedo darlos si una autoridad competente me lo exige por ley.</p>
+      </section>
+
+      <section id="tiempo" class="cd-section" aria-labelledby="t-tiempo">
+        <h2 id="t-tiempo">Cuánto tiempo los guardo</h2>
+        <ul>
+          <li>Consultas que no avanzan: hasta 2 años, por si querés retomar.</li>
+          <li>Clientes: mientras dure el servicio y después el tiempo que me exija la ley (por ejemplo, el contable y fiscal).</li>
+          <li>Datos de medición: según los plazos de Google y Meta.</li>
+        </ul>
+        <p>Si me pedís que borre algo antes, lo borro (ver la sección siguiente).</p>
+      </section>
+
+      <section id="derechos" class="cd-section" aria-labelledby="t-derechos">
+        <h2 id="t-derechos">Tus derechos</h2>
+        <p>Según la Ley 25.326 podés pedirme acceso a tus datos, que los corrija o que los suprima. Escribime a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> desde el email que usaste y te respondo en un plazo razonable.</p>
+        <p>La Agencia de Acceso a la Información Pública es el órgano de control de la Ley 25.326 y atiende las denuncias y reclamos de quienes vean afectados sus derechos por incumplimiento de esta norma.</p>
+      </section>
+
+      <section id="cookies" class="cd-section" aria-labelledby="t-cookies">
+        <h2 id="t-cookies">Cookies y anuncios</h2>
+        <p>Podés bloquear o borrar las cookies desde la configuración de tu navegador. La web sigue funcionando, aunque no se mida tu visita.</p>
+        <p>También podés ajustar o desactivar los anuncios personalizados desde tus preferencias de anuncios de Google y de Meta (en la configuración de tu cuenta de cada una).</p>
+      </section>
+
+      <section id="cambios" class="cd-section" aria-labelledby="t-cambios">
+        <h2 id="t-cambios">Cambios a esta política</h2>
+        <p>Si agrego algo (otro proveedor, otro uso de los datos), actualizo esta página y cambio la fecha de arriba. Si el cambio es importante, te aviso por el medio que usemos.</p>
+      </section>
+
+      <aside class="cd-cta on-petrol" aria-labelledby="t-cta">
+        <h2 id="t-cta">¿Querés consultar algo?</h2>
+        <p>Si algo no te cierra o querés que revise o borre tus datos, escribime.</p>
+        <a href={WA} class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-wa-origen="privacidad">
+          <WaIcon size={18} />Escribime por WhatsApp
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <footer slot="footer" class="cd-footer on-petrol">
+    <div class="wrap cd-footer-row mono">
+      <p>© 2026 Selva Digital · Iguazú, Misiones, Argentina</p>
+      <nav aria-label="Más de Selva Digital">
+        <a class="link" href="/">Inicio</a>
+        <a class="link" href="/condiciones">Condiciones</a>
+        <a class="link" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-wa-origen="privacidad-footer">WhatsApp ↗</a>
+        <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </nav>
+    </div>
+  </footer>
+</Layout>
+
+<style>
+  .cd-header { background: var(--petrol); border-bottom: 1px solid var(--line-petrol); }
+  .cd-header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--header-h); }
+  .cd-logo img { display: block; height: var(--logo-h); width: auto; }
+  .cd-back { font-size: var(--fs-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-petrol-soft); white-space: nowrap; }
+
+  .cd-main { background: var(--ice); color: var(--on-ice); padding-block: clamp(48px, 8vw, 104px); }
+  .cd-wrap { max-width: 760px; }
+  .cd-kicker { font-size: var(--fs-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-ice-dim); margin: 0 0 16px; }
+  .cd-h1 { font-family: var(--font-display); font-size: var(--fs-display-compact); line-height: 1; letter-spacing: -0.03em; margin: 0; }
+  .cd-lede { font-size: var(--fs-lede); line-height: 1.5; color: var(--on-ice-soft); margin: 24px 0 0; max-width: 60ch; }
+  .cd-updated { font-size: var(--fs-label); letter-spacing: 0.08em; color: var(--on-ice-dim); margin: 20px 0 0; }
+
+  .cd-index { margin-top: 40px; border-block: 1px solid var(--line-ice); padding-block: 16px; }
+  .cd-index ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; font-size: var(--fs-small); list-style: decimal; }
+  .cd-section ul { list-style: disc; }
+  .cd-index a { color: var(--on-ice); text-underline-offset: 3px; }
+
+  .cd-section { padding-top: 56px; scroll-margin-top: 24px; }
+  .cd-section h2 { font-family: var(--font-display); font-size: var(--fs-title); line-height: 1.2; margin: 0 0 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line-ice-strong); }
+  .cd-section h3 { font-size: var(--fs-control); margin: 28px 0 8px; }
+  .cd-section p, .cd-section li { font-size: var(--fs-small); line-height: 1.6; color: var(--on-ice-soft); }
+  .cd-section p { margin: 0 0 10px; max-width: 65ch; }
+  .cd-section ul { margin: 0 0 10px; padding-left: 1.2em; display: grid; gap: 6px; }
+  .cd-section a { color: var(--on-ice); text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+  .cd-cta { margin-top: 72px; background: var(--petrol); color: var(--on-petrol); padding: clamp(24px, 4vw, 40px); }
+  .cd-cta h2 { font-size: var(--fs-title); margin: 0 0 8px; }
+  .cd-cta p { color: var(--on-petrol-soft); margin: 0 0 20px; font-size: var(--fs-small); }
+  .cd-cta .btn { min-height: 48px; }
+
+  .cd-footer { border-top: 1px solid var(--line-petrol); }
+  .cd-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 28px; padding-block: 28px 96px; color: var(--on-petrol-dim); font-size: var(--fs-label); }
+  .cd-footer-row p { margin: 0; }
+  .cd-footer-row nav { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+  .cd-footer-row a { overflow-wrap: anywhere; }
+</style>

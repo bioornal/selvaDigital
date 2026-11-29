@@ -6,7 +6,6 @@ import Hero from '../components/Hero.astro';
 import Portfolio from '../components/Portfolio.astro';
 import ServicesV2 from '../components/ServicesV2.astro';
 import AboutV2 from '../components/AboutV2.astro';
-import Testimonios from '../components/Testimonios.astro';
 import Precios from '../components/Precios.astro';
 import FAQ from '../components/FAQ.astro';
 import Contact from '../components/Contact';
@@ -29,18 +28,16 @@ import WhyWeb from '../components/WhyWeb.astro';
   <ServicesV2 />
   <!-- 4. Cómo trabajo: persona + trato directo + proceso -->
   <AboutV2 />
-  <!-- 5. Lo que dicen los clientes -->
-  <Testimonios />
   <VisualBreak
     image={IMG.sepLive}
     title="Todo lo que ves acá está funcionando."
     href="#portfolio"
     cta="Abrir los trabajos"
   />
-  <!-- 6. Precios: único lugar con cifras, 50/50 y hosting -->
+  <!-- 5. Precios: único lugar con cifras, 50/50 y hosting -->
   <Precios />
-  <!-- 7. Preguntas que no se respondieron antes -->
+  <!-- 6. Preguntas que no se respondieron antes -->
   <FAQ />
-  <!-- 8. Contacto -->
+  <!-- 7. Contacto -->
   <Contact client:visible />
 </Layout>

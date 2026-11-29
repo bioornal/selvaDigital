@@ -46,9 +46,8 @@ src/
 │   ├── WhyWeb.astro        — Foto real a sangre + argumento web + lista Hoy → Con tu web con mark lima
 │   ├── VisualBreak.astro   — Separador con render de producto, frase y CTA (dos usos)
 │   ├── ServicesV2.astro    — Qué resuelvo: sitios web principal; chatbot web extra con demo Impasto
-│   ├── Portfolio.astro     — 10 proyectos con KPI y stack visible (inline, sin sub-component); los de más peso primero, capturas en Cloudinary recortadas 16:10
+│   ├── Portfolio.astro     — 10 proyectos reales con frase descriptiva (sin métricas de resultado) y stack visible (inline, sin sub-component); los de más peso primero, capturas en Cloudinary recortadas 16:10
 │   ├── AboutV2.astro       — Cómo trabajo: foto real, bloque lima «Trato directo conmigo» y proceso
-│   ├── Testimonios.astro   — 6 testimonios reales con avatares iniciales + KPI badge
 │   ├── ChatPreview.tsx     — Animated chat demo (client:visible)
 │   ├── Precios.astro       — 7 planes con tabs (Webs / Sistemas), pricing inline (sin PlanCard)
 │   ├── FAQ.astro           — 9 preguntas, vanilla JS accordion, aria-controls + focus visible
@@ -86,7 +85,7 @@ src/
 │   ├── Layout.astro        — Schema.org Person, security headers, font preload, SEO
 │   └── AdminLayout.astro   — Minimal dark layout for admin panel
 ├── pages/
-│   ├── index.astro         — Hero → WhyWeb → Portfolio → ServicesV2 → VisualBreak (trato directo) → AboutV2 → Testimonios → VisualBreak (en vivo) → Precios → FAQ → Contact. Prerender estático.
+│   ├── index.astro         — Hero → WhyWeb → Portfolio → ServicesV2 → VisualBreak (trato directo) → AboutV2 → VisualBreak (en vivo) → Precios → FAQ → Contact. Prerender estático.
 │   ├── admin/
 │   │   ├── login.astro        — Admin login page
 │   │   ├── index.astro        — Admin dashboard
@@ -169,7 +168,7 @@ src/
 - ⚡ **Rendimiento e Integridad Técnica**: Forzado de pre-renderizado estático (`prerender = true`) en `src/pages/index.astro` para servir la landing page directamente desde la CDN Edge de Vercel en milisegundos.
 - ⚡ **Interactividad de Alta Gama**: Implementación de animaciones de scroll con `IntersectionObserver` y delays en cascada (stagger), y efecto de halo interactivo que sigue al mouse (*Spotlight Glow*) en las tarjetas de precios/servicios.
 - ⚡ **Integridad del Design System**: Conversión de todos los botones de acción principales y CTAs a esquinas de 90° (`rounded-none`). Barra superior indicadora de progreso de scroll en color Electric Cyan.
-- ⚡ **Optimización de Conversión (CRO)**: Incorporación de 6 testimonios auténticos de clientes locales vinculados al portfolio con métricas reales, y adición de microcopy de confianza bajo los CTAs principales del Hero para incentivar la acción y reserva inmediata de cupos.
+- ⚡ **Optimización de Conversión (CRO)**: [Corregido el 29/11/2026: esos testimonios y métricas eran inventados y se quitaron] y adición de microcopy de confianza bajo los CTAs principales del Hero para incentivar la acción y reserva inmediata de cupos.
 - ⚡ **Accesibilidad y Contraste WCAG AA**: Modificación responsiva en `global.css` para elevar automáticamente la opacidad de los textos secundarios grises (`rgba(250,250,250,0.46)`) en pantallas móviles (menores a 768px) para asegurar legibilidad perfecta de 4.5:1 bajo luz de día directa.
 
 ## Phase 7 (Pre-launch Polish — May 2026)
@@ -223,7 +222,7 @@ Resultado: en mobile todos los H2 al mismo tamaño y centrados, emerald siempre 
 - Home: Hero (titular + muro de 4 capturas reales) → Trabajos (selector: lista + visor en desktop, fila deslizable en mobile) → Servicios (6, incluye Apps) → Chatbots → Sobre mí → Manifiesto → Testimonios → Precios (ARS) → FAQ → Contacto (armador de mensaje de WhatsApp + formulario) → Footer.
 - Eliminados: `Apps.astro` (integrado en Servicios), `SectionDivider.astro`, `Banner.tsx` (popup 20% off), barra de progreso, video del hero, Framer Motion en Header.
 - Admin y portal re-tematizados (modo operar), portal en voseo y primera persona.
-- Pendiente del usuario: verificar testimonios y KPIs.
+- Testimonios y KPIs: resultaron inventados; se quitaron el 29/11/2026 (ver Auditoría pre-producción).
 - Logo 2026 (28/11/2026): «</> con hoja» + "selva.digital" en JetBrains Mono Bold convertida a curvas. Fuente de verdad y generador en `marca/logo/` (`npm install && node build.mjs`): SVG y PNG horizontal, apilado y símbolo en oscuro (hielo + lima), claro (petróleo + oliva #6E8F00), blanco y negro; favicons e imágenes para redes. En la web: `LOGO` de cloudinary.ts (SelvaDigital/logo/logo-2026-*), `public/favicon.svg`, `favicon.ico` y `apple-touch-icon.png`. Horizontal 8,78:1 → `--logo-h` 22px mobile / 30px desktop.
 
 ## Phase 12 (Precios editables + seguridad Supabase — 16/11/2026)
@@ -247,7 +246,13 @@ Resultado: en mobile todos los H2 al mismo tamaño y centrados, emerald siempre 
 - Códigos del portal: `SELVA-XXXX-XXXX-XXXX-XXXX` (16 caracteres Crockford al azar, `src/lib/codigo-portal.ts`). Los 2 clientes existentes se rotaron el 29/11/2026: hay que mandarles el link nuevo.
 - `supabase/migration_portal_seguro.sql` (aplicada a mano): anon sólo SELECT en `clients` (antes podía editar su ficha entera), `projects` cerrada (2 filas viejas, sin uso), bucket `client-assets` con límite 50 MB y tipos permitidos. Las carpetas del bucket son por `client.id`, no por código.
 - La herramienta MCP de Supabase de la sesión rechaza `apply_migration`: las migraciones se corren en el SQL Editor del panel.
-- Pendientes: política de privacidad (GA + Pixel + formulario); verificar testimonios y KPIs; rate limit de `/api/contact` por instancia; bucket público (URLs firmadas); CSP; aviso «leaked password protection» de Supabase Auth.
+- Testimonios: los 6 eran inventados → sección y componente borrados. Volver a poner sólo testimonios reales con permiso (plantilla `pedido-testimonio` en templates.ts), sin KPIs inventados. Portfolio: los KPIs de resultado se cambiaron por frases descriptivas. Nunca publicar cifras de resultado sin dato real del cliente.
+- `/privacidad` (Ley 25.326, responsable Christian Speziali — Selva Digital), enlazada desde pie, condiciones, landing y formulario; sin banner de cookies (decisión del dueño).
+- Formulario: honeypot `empresa_web` + tiempo mínimo 3 s (descarta con 200 sin email) y validación en `src/lib/contacto-validacion.ts`.
+- `vercel.json`: CSP mínima (frame-ancestors, object-src, base-uri, form-action) + Permissions-Policy. Sin restringir scripts.
+- Tipos: `src/types/database.ts` regenerado desde Supabase; `AdminDatabase` reemplazado; tsc en 0 errores.
+- `supabase/limpieza_auditoria.sql`: avisos de funciones + 23 filas huérfanas de `uploaded_files` (lo corre el dueño en el SQL Editor; la sesión no puede escribir en la base).
+- Pendientes: el dueño apaga «Allow new users to sign up» en Supabase Auth; bucket público (URLs firmadas, a futuro); CSP estricta para scripts (a futuro); Resend envía desde `onboarding@resend.dev` (verificar dominio si se quiere mandar a clientes).
 
 ## Phase 10 (Future)
 - Blog with Astro content collections

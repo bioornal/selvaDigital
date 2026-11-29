@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { Resend } from 'resend';
 import { escapeHtml } from '../../lib/html';
 import { modalidades, tiposProyecto, validarContacto } from '../../lib/contacto-validacion';
+import { obtenerIpCliente } from '../../lib/ip-cliente';
 
 const projectTypeLabels = {
   ...tiposProyecto,
@@ -26,8 +27,9 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-export const POST: APIRoute = async ({ request }) => {
-  const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
+export const POST: APIRoute = async (context) => {
+  const { request } = context;
+  const ip = obtenerIpCliente({ clientAddress: () => context.clientAddress, headers: request.headers });
   if (!checkRateLimit(ip)) {
     return new Response(JSON.stringify({
       message: 'Demasiadas solicitudes. Esperá un minuto e intentá de nuevo.'

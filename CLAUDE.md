@@ -252,6 +252,7 @@ Resultado: en mobile todos los H2 al mismo tamaño y centrados, emerald siempre 
 - `vercel.json`: CSP mínima (frame-ancestors, object-src, base-uri, form-action) + Permissions-Policy. Sin restringir scripts.
 - Tipos: `src/types/database.ts` regenerado desde Supabase; `AdminDatabase` reemplazado; tsc en 0 errores.
 - `supabase/limpieza_auditoria.sql`: avisos de funciones + 23 filas huérfanas de `uploaded_files` (lo corre el dueño en el SQL Editor; la sesión no puede escribir en la base).
+- Auditoría `/security-audit` quick (informes en `~/security-audit-skill/selvaDigital/run-1/`): sin hallazgos confirmados; 5 pistas cerradas el 29/11/2026 → `src/lib/urls-seguras.ts` (el panel sólo abre enlaces http/https, deriva la URL de cada archivo de `file_path` dentro de `<client.id>/` y nunca usa `file_url`, nombres de ZIP saneados), `src/lib/ip-cliente.ts` (rate limit de contacto por `clientAddress`), CSP `img-src` en `/admin` (vercel.json) y `supabase/migration_archivos_portal.sql` (CHECK de ruta, URL y nombre en `uploaded_files`; lo corre el dueño).
 - Pendientes: el dueño apaga «Allow new users to sign up» en Supabase Auth; bucket público (URLs firmadas, a futuro); CSP estricta para scripts (a futuro); Resend envía desde `onboarding@resend.dev` (verificar dominio si se quiere mandar a clientes).
 
 ## Phase 10 (Future)

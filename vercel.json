@@ -28,6 +28,24 @@
             "value": "camera=(), microphone=(), geolocation=()"
           }
         ]
+      },
+      {
+        "source": "/admin",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self', img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com"
+          }
+        ]
+      },
+      {
+        "source": "/admin/(.*)",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self', img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com"
+          }
+        ]
       }
     ],
     "crons": [

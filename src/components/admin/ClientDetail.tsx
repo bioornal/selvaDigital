@@ -4,6 +4,7 @@ import { statusLabels } from '../../types/admin';
 import { messageTemplates, renderTemplate } from '../../lib/templates';
 import { adminFetch } from '../../lib/admin-fetch';
 import { variablesCliente } from '../../lib/mensajes-cobro';
+import { urlExternaSegura, urlArchivoCliente, nombreArchivoSeguro, crearNombresUnicos } from '../../lib/urls-seguras';
 import { generarCodigoPortal } from '../../lib/codigo-portal';
 import ServicioCobros from './ServicioCobros';
 import {
@@ -204,22 +205,36 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
     setTimeout(() => setCopiedLink(false), 2000);
   }
 
+  // La URL del archivo se deriva de file_path (validado), nunca de file_url, que lo escribe el cliente.
+  function urlDeArchivo(file: UploadedFile): string | null {
+    return urlArchivoCliente(
+      file.file_path,
+      client?.id ?? clientId,
+      (p) => supabase.storage.from('client-assets').getPublicUrl(p).data.publicUrl,
+    );
+  }
+
   async function handleDownloadSingle(file: UploadedFile) {
+    const url = urlDeArchivo(file);
+    if (!url) {
+      alert('Archivo no válido: la ruta no corresponde a este cliente.');
+      return;
+    }
     try {
-      const response = await fetch(file.file_url, { mode: 'cors' });
+      const response = await fetch(url, { mode: 'cors' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = file.file_name;
+      a.download = nombreArchivoSeguro(file.file_name);
       a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
     } catch (err) {
-      window.open(file.file_url, '_blank', 'noopener,noreferrer');
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -229,21 +244,6 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
     try {
       const zip = new JSZip();
 
-      const manifest = {
-        project: client.name,
-        exportedAt: new Date().toISOString(),
-        totalFiles: uploadedFiles.length,
-        files: uploadedFiles.map((f) => ({
-          name: f.file_name,
-          category: f.category,
-          size: f.file_size,
-          type: f.file_type,
-          uploadedAt: f.created_at,
-          path: `${categoryFolder(f.category)}/${f.file_name}`
-        }))
-      };
-      zip.file('manifest.json', JSON.stringify(manifest, null, 2));
-
       const folders: Record<string, any> = {
         logo: zip.folder('logos')!,
         hero_banner: zip.folder('hero-banners')!,
@@ -251,15 +251,45 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
         general_asset: zip.folder('otros-archivos')!
       };
 
+      // Sólo archivos con ruta válida; nombres seguros y sin repetir dentro de cada carpeta.
+      const nombresPorCarpeta: Record<string, (n: unknown) => string> = {};
+      const entradas: { file: UploadedFile; url: string; carpeta: string; nombre: string }[] = [];
+      let omitidos = 0;
       for (const file of uploadedFiles) {
+        const url = urlDeArchivo(file);
+        if (!url) {
+          omitidos++;
+          continue;
+        }
+        const carpeta = folders[file.category] ? file.category : 'general_asset';
+        nombresPorCarpeta[carpeta] ??= crearNombresUnicos();
+        entradas.push({ file, url, carpeta, nombre: nombresPorCarpeta[carpeta](file.file_name) });
+      }
+
+      const manifest = {
+        project: client.name,
+        exportedAt: new Date().toISOString(),
+        totalFiles: entradas.length,
+        skippedInvalid: omitidos,
+        files: entradas.map(({ file: f, carpeta, nombre }) => ({
+          name: nombre,
+          category: f.category,
+          size: f.file_size,
+          type: f.file_type,
+          uploadedAt: f.created_at,
+          path: `${categoryFolder(carpeta as UploadedFile['category'])}/${nombre}`
+        }))
+      };
+      zip.file('manifest.json', JSON.stringify(manifest, null, 2));
+
+      for (const { url, carpeta, nombre } of entradas) {
         try {
-          const res = await fetch(file.file_url, { mode: 'cors' });
+          const res = await fetch(url, { mode: 'cors' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const blob = await res.blob();
-          const folder = folders[file.category] || folders.general_asset;
-          folder.file(file.file_name, blob);
+          folders[carpeta].file(nombre, blob);
         } catch (e) {
-          console.error(`Failed to add ${file.file_name}:`, e);
+          console.error(`Failed to add ${nombre}:`, e);
         }
       }
 
@@ -597,20 +627,33 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
                 <>
                   <div>
                     <span className="text-[var(--on-petrol-soft)] block text-xs mb-1.5">Redes Sociales</span>
-                    {Object.values(brandInfo.social_links).some(link => link) ? (
+                    {Object.values(brandInfo.social_links ?? {}).some(link => link) ? (
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        {Object.entries(brandInfo.social_links).map(([platform, link]) => link ? (
-                          <a
-                            key={platform}
-                            href={link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn btn-ghost text-[var(--on-petrol-soft)] hover:underline flex items-center gap-1 capitalize"
-                          >
-                            <Globe className="w-3 h-3 shrink-0" />
-                            {platform}
-                          </a>
-                        ) : null)}
+                        {Object.entries(brandInfo.social_links ?? {}).map(([platform, link]) => {
+                          if (!link) return null;
+                          const href = urlExternaSegura(link);
+                          return href ? (
+                            <a
+                              key={platform}
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn-ghost text-[var(--on-petrol-soft)] hover:underline flex items-center gap-1 capitalize"
+                            >
+                              <Globe className="w-3 h-3 shrink-0" />
+                              {platform}
+                            </a>
+                          ) : (
+                            <span
+                              key={platform}
+                              className="text-[var(--on-petrol-soft)] flex items-center gap-1 min-w-0 truncate"
+                              title="Enlace no válido, se muestra como texto"
+                            >
+                              <Globe className="w-3 h-3 shrink-0" />
+                              <span className="capitalize">{platform}</span>: {String(link)}
+                            </span>
+                          );
+                        })}
                       </div>
                     ) : (
                       <span className="text-[var(--on-petrol-soft)] italic text-xs">Sin enlaces cargados</span>
@@ -618,20 +661,27 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
                   </div>
                   <div>
                     <span className="text-[var(--on-petrol-soft)] block text-xs mb-1.5">Sitios Web de Referencia</span>
-                    {brandInfo.reference_sites.length > 0 ? (
+                    {(brandInfo.reference_sites ?? []).length > 0 ? (
                       <div className="space-y-1.5">
-                        {brandInfo.reference_sites.map((site, idx) => (
-                          <a
-                            key={idx}
-                            href={site}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn btn-ghost text-[var(--on-petrol-soft)] hover:underline flex items-center gap-1.5 text-xs truncate"
-                          >
-                            <ExternalLink className="w-3 h-3 shrink-0 text-[var(--on-petrol-soft)]" />
-                            {site}
-                          </a>
-                        ))}
+                        {(brandInfo.reference_sites ?? []).map((site, idx) => {
+                          const href = urlExternaSegura(site);
+                          return href ? (
+                            <a
+                              key={idx}
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn-ghost text-[var(--on-petrol-soft)] hover:underline flex items-center gap-1.5 text-xs truncate"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0 text-[var(--on-petrol-soft)]" />
+                              {site}
+                            </a>
+                          ) : (
+                            <span key={idx} className="text-[var(--on-petrol-soft)] flex items-center gap-1.5 text-xs truncate" title="Enlace no válido, se muestra como texto">
+                              {String(site)}
+                            </span>
+                          );
+                        })}
                       </div>
                     ) : (
                       <span className="text-[var(--on-petrol-soft)] italic text-xs">Sin referencias de sitios</span>
@@ -663,11 +713,13 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
                       {categoryLabel(cat as UploadedFile['category'])} ({catFiles.length})
                     </h5>
                     <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                      {catFiles.map(file => (
+                      {catFiles.map(file => {
+                        const urlArchivo = urlDeArchivo(file);
+                        return (
                         <div key={file.id} className="flex items-center justify-between gap-3 p-2 bg-[var(--petrol-deep)] border border-[var(--line-petrol)] text-xs">
-                          {file.file_type.startsWith('image/') ? (
+                          {urlArchivo && typeof file.file_type === 'string' && file.file_type.startsWith('image/') ? (
                             <div className="w-8 h-8 bg-[var(--petrol-deep)] border border-[var(--line-petrol)] overflow-hidden shrink-0">
-                              <img src={file.file_url} alt={file.file_name} className="w-full h-full object-cover" />
+                              <img src={urlArchivo} alt={file.file_name} className="w-full h-full object-cover" />
                             </div>
                           ) : (
                             <div className="w-8 h-8 bg-[var(--petrol)] border border-[var(--line-petrol)] flex items-center justify-center shrink-0">
@@ -678,28 +730,37 @@ export default function ClientDetail({ clientId }: ClientDetailProps) {
                             <p className="text-[var(--on-petrol-dim)] font-semibold truncate leading-tight" title={file.file_name}>
                               {file.file_name}
                             </p>
-                            <p className="text-[10px] text-[var(--on-petrol-soft)] mt-0.5 font-mono">{formatBytes(file.file_size)}</p>
+                            <p className="text-[10px] text-[var(--on-petrol-soft)] mt-0.5 font-mono">
+                              {formatBytes(file.file_size)}
+                              {!urlArchivo && <span className="ml-2 font-sans text-[var(--on-petrol-dim)]">Archivo no válido</span>}
+                            </p>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
-                            <a
-                              href={file.file_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn btn-ghost p-1 text-[var(--on-petrol-dim)]  "
-                              title="Ver en pestaña nueva"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                            <button
-                              onClick={() => handleDownloadSingle(file)}
-                              className="btn btn-ghost p-1 text-[var(--on-petrol-dim)] hover:text-[var(--ice)] hover:bg-[var(--petrol-raised)] cursor-pointer"
-                              title="Descargar archivo"
-                            >
-                              <Download className="w-3.5 h-3.5" />
-                            </button>
+                            {urlArchivo && (
+                              <>
+                                <a
+                                  href={urlArchivo}
+                                  download={nombreArchivoSeguro(file.file_name)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-ghost p-1 text-[var(--on-petrol-dim)]  "
+                                  title="Ver en pestaña nueva"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                </a>
+                                <button
+                                  onClick={() => handleDownloadSingle(file)}
+                                  className="btn btn-ghost p-1 text-[var(--on-petrol-dim)] hover:text-[var(--ice)] hover:bg-[var(--petrol-raised)] cursor-pointer"
+                                  title="Descargar archivo"
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            )}
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 );

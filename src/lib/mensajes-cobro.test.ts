@@ -44,7 +44,7 @@ test('aviso de baja con meses adeudados y link a condiciones', () => {
   const texto = mensajeCobro(cliente, estadoCobro(cliente, [], '2026-10-20'))!;
   assert.match(texto, /\$160\.000 \(2 meses\)/);
   assert.match(texto, /pasaron los 10 días/);
-  assert.match(texto, /https:\/\/selva-digital\.vercel\.app\/condiciones/);
+  assert.match(texto, /https:\/\/www\.selvadigitalweb\.com\/condiciones/);
 });
 
 test('variables de cierre', () => {

@@ -10,7 +10,7 @@ export const GET: APIRoute = async ({ params, request }) => {
   const { data, error } = await supabaseAdmin
     .from('project_phases')
     .select('*')
-    .eq('client_id', id)
+    .eq('client_id', id!)
     .order('phase_number', { ascending: true });
 
   if (error) {

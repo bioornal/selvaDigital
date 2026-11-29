@@ -1,7 +1,11 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../../lib/supabase-server';
 import { requireAuth } from '../../../lib/admin-auth';
-import { validarPrecios } from '../../../lib/pricing';
+import { validarPrecios, type PreciosEditables, type PreciosPlan } from '../../../lib/pricing';
+
+type PreciosJson = Omit<PreciosEditables, 'planes'> & {
+  planes: Record<string, Pick<PreciosPlan, keyof PreciosPlan>>;
+};
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -52,9 +56,10 @@ export const PUT: APIRoute = async ({ request }) => {
   if (!resultado.ok) return json({ error: resultado.error }, 400);
 
   const actualizado = new Date().toISOString();
+  const precios: PreciosJson = resultado.precios;
   const { error } = await supabaseAdmin
     .from('site_settings')
-    .upsert({ key: 'precios', value: resultado.precios, updated_at: actualizado });
+    .upsert({ key: 'precios', value: precios, updated_at: actualizado });
 
   if (error) {
     console.error('[admin/precios] PUT:', error);

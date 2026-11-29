@@ -1,10 +1,4 @@
-// Cliente de Supabase con service role tipado para las tablas del panel
-// (database.ts no coincide con supabase-js; ver CLAUDE.md, Phase 12).
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { supabaseAdmin } from './supabase-server';
-import type { AdminDatabase } from '../types/admin';
-
-export const adminDb = supabaseAdmin as unknown as SupabaseClient<AdminDatabase>;
+export { supabaseAdmin as adminDb } from './supabase-server';
 
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle, AlertCircle, Mail, Phone, MapPin, ChevronDown } from 'lucide-react';
-import { Formik, Form, Field } from 'formik';
+import { Formik, Form, Field, type FormikHelpers } from 'formik';
 import * as Yup from 'yup';
 import { sendAnalyticsEvent } from '../utils/analytics';
 import { CONTACT_PHONE, CONTACT_EMAIL, whatsappLink } from '../lib/constants';
+import { presupuestos, tiposProyecto } from '../lib/contacto-validacion';
 import WaIcon from './ui/WaIcon';
 
 const needOptions = ['Sitio web', 'Tienda online', 'Asistente con IA para mi web', 'Un sistema para mi negocio', 'No estoy seguro'];
@@ -15,18 +16,8 @@ const endpoints = [
 
 const projectTypes = [
   { value: '', label: 'Seleccioná un tipo de proyecto' },
-  { value: 'landing', label: 'Landing Page' },
-  { value: 'sitio', label: 'Sitio Web' },
-  { value: 'ecommerce', label: 'Tienda Online / E-commerce' },
-  { value: 'amedida', label: 'Sitio a Medida' },
-  { value: 'sistema', label: 'Sistema a Medida' },
-  { value: 'chatbot', label: 'Asistente con IA para mi web' },
-  { value: 'app', label: 'App a Medida' },
-  { value: 'mantenimiento', label: 'Mantenimiento de sitio existente' },
-  { value: 'otro', label: 'Otro / No estoy seguro' }
+  ...Object.entries(tiposProyecto).map(([value, label]) => ({ value, label })),
 ];
-
-const presupuestos = ['< $400.000', '$400.000–$800.000', '$800.000–$1.500.000', '+$1.500.000'];
 
 const validationSchema = Yup.object({
   nombre: Yup.string()
@@ -34,9 +25,9 @@ const validationSchema = Yup.object({
     .min(5, 'El nombre debe tener al menos 5 caracteres')
     .max(100, 'El nombre no debe exceder los 100 caracteres')
     .required('El nombre es requerido'),
-  email: Yup.string().email('Por favor ingresá un email válido').required('El email es requerido'),
+  email: Yup.string().email('Por favor ingresá un email válido').max(254, 'El email no debe exceder los 254 caracteres').required('El email es requerido'),
   tipoProyecto: Yup.string().required('Seleccioná un tipo de proyecto'),
-  mensaje: Yup.string().min(10, 'El mensaje debe tener al menos 10 caracteres').max(500, 'El mensaje no debe exceder los 500 caracteres').required('El mensaje es requerido')
+  mensaje: Yup.string().trim().min(10, 'El mensaje debe tener al menos 10 caracteres').max(500, 'El mensaje no debe exceder los 500 caracteres').required('El mensaje es requerido')
 });
 
 interface FormValues {
@@ -51,17 +42,23 @@ const Contact = () => {
   const [formStatus, setFormStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [formMessage, setFormMessage] = useState('');
   const [needs, setNeeds] = useState<string[]>([]);
+  const montadoEn = useRef<number>();
+  const empresaWeb = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    montadoEn.current = Date.now();
+  }, []);
 
   const initialValues: FormValues = { nombre: '', email: '', tipoProyecto: '', presupuesto: '', mensaje: '' };
 
-  const handleSubmit = async (values: FormValues, { resetForm, setSubmitting }: any) => {
+  const handleSubmit = async (values: FormValues, { resetForm, setSubmitting }: FormikHelpers<FormValues>) => {
     setFormStatus('idle');
     setFormMessage('');
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values)
+        body: JSON.stringify({ ...values, empresa_web: empresaWeb.current?.value ?? '', montadoEn: montadoEn.current })
       });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -71,6 +68,7 @@ const Contact = () => {
       setFormStatus('success');
       setFormMessage('¡Mensaje enviado! Te voy a responder al email que dejaste.');
       resetForm();
+      if (empresaWeb.current) empresaWeb.current.value = '';
 
     } catch (error) {
       sendAnalyticsEvent('form_error', 'Contact', 'Contact Form Error');
@@ -121,6 +119,9 @@ const Contact = () => {
               ? <span id={`contact-${name}-error`} className="contact-error">{errors[name]}</span> : null;
             return (
               <Form className="contact-form" noValidate aria-label="Contacto por email">
+                <div className="contact-honeypot" aria-hidden="true">
+                  <input ref={empresaWeb} type="text" name="empresa_web" tabIndex={-1} autoComplete="off" />
+                </div>
                 <h3 className="mono form-heading">¿Preferís email?</h3>
                 {formStatus !== 'idle' && (
                   <div className={`contact-feedback ${formStatus}`} role={formStatus === 'error' ? 'alert' : 'status'}>
@@ -163,7 +164,7 @@ const Contact = () => {
                   {errorFor('mensaje')}
                 </div>
                 <button type="submit" disabled={isSubmitting || !(isValid && dirty)} className="btn btn-ghost contact-submit" aria-busy={isSubmitting}>{isSubmitting ? 'Enviando…' : 'Enviar mensaje'}</button>
-                <p className="mono contact-consent">Al enviar, aceptás que te contacte por email o WhatsApp.</p>
+                <p className="mono contact-consent">Al enviar aceptás la <a href="/privacidad">política de privacidad</a></p>
               </Form>
             );
           }}
@@ -209,6 +210,8 @@ const Contact = () => {
         .contact-section .contact-feedback.error { border-color: #FFB4A8; color: #FFB4A8; }
         .contact-section .contact-submit { width: 100%; }
         .contact-section .contact-consent { color: var(--on-petrol-dim); margin: 0; }
+        .contact-section .contact-consent a { text-decoration: underline; }
+        .contact-section .contact-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
         @media (min-width: 640px) { .contact-section .contact-field-pair { grid-template-columns: 1fr 1fr; } }
         @media (min-width: 1024px) {
           /* A separate lower zone keeps the sheet clear of both columns, including validation messages. */

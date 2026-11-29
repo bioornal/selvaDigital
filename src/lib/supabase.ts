@@ -1,4 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient, type SupabaseClientOptions } from '@supabase/supabase-js';
+import type { Client, ClientBrandInfo, UploadedFile } from '../types/admin';
 import type { Database } from '../types/database';
 export type { Client, ClientBrandInfo, UploadedFile } from '../types/admin';
 
@@ -18,15 +19,13 @@ if (!supabaseConfigured) {
 // Node 20 (Vercel) no tiene WebSocket nativo y supabase-js inicializa
 // el cliente realtime al crear el client. Polyfill solo en SSR para
 // evitar crashes; en browser ya existe globalThis.WebSocket.
-let wsTransport: unknown = undefined;
+let wsTransport: NonNullable<SupabaseClientOptions<'public'>['realtime']>['transport'];
 if (import.meta.env.SSR) {
   const ws = await import('ws');
-  // @ts-expect-error - tipos de ws no matchean exactamente la interface esperada
   wsTransport = ws.WebSocket || ws.default;
 }
 
-export const supabase = createClient<Database>(supabaseUrl || 'https://invalid.supabase.co', supabaseAnonKey || 'invalid-key', {
-  // @ts-expect-error - transport está permitido en runtime aunque tipos sean estrictos
+export const supabase: SupabaseClient<Database> = createClient<Database>(supabaseUrl || 'https://invalid.supabase.co', supabaseAnonKey || 'invalid-key', {
   realtime: wsTransport ? { transport: wsTransport } : undefined,
 });
 
@@ -37,49 +36,18 @@ export const setClientCodeHeader = (code: string) => {
   const cleanedCode = code.trim().toUpperCase();
   activeAccessCode = cleanedCode;
   
-  if (cleanedCode) {
-    // @ts-expect-error - rest property is protected in SupabaseClient
-    if (supabase.rest) {
-      if (typeof supabase.rest.headers.set === 'function') {
-        supabase.rest.headers.set('x-client-code', cleanedCode);
-      } else {
-        // @ts-ignore
-        supabase.rest.headers['x-client-code'] = cleanedCode;
-      }
-    }
-    // @ts-expect-error - storage property is protected in SupabaseClient
-    if (supabase.storage) {
-      if (supabase.storage.headers) {
-        if (typeof supabase.storage.headers.set === 'function') {
-          // @ts-ignore
-          supabase.storage.headers.set('x-client-code', cleanedCode);
-        } else {
-          // @ts-ignore
-          supabase.storage.headers['x-client-code'] = cleanedCode;
-        }
-      }
-    }
-  } else {
-    // @ts-expect-error - rest property is protected in SupabaseClient
-    if (supabase.rest) {
-      if (typeof supabase.rest.headers.delete === 'function') {
-        supabase.rest.headers.delete('x-client-code');
-      } else {
-        // @ts-ignore
-        delete supabase.rest.headers['x-client-code'];
-      }
-    }
-    // @ts-expect-error - storage property is protected in SupabaseClient
-    if (supabase.storage) {
-      if (supabase.storage.headers) {
-        if (typeof supabase.storage.headers.delete === 'function') {
-          // @ts-ignore
-          supabase.storage.headers.delete('x-client-code');
-        } else {
-          // @ts-ignore
-          delete supabase.storage.headers['x-client-code'];
-        }
-      }
+  // El portal actualiza las cabeceras de ambos clientes internos del SDK.
+  const rest = supabase['rest'];
+  const storage = supabase.storage;
+  for (const headers of [rest?.['headers'], storage?.['headers']]) {
+    if (!headers) continue;
+    const legacyHeaders = headers as typeof headers & Record<string, string>;
+    if (cleanedCode) {
+      if (typeof headers.set === 'function') headers.set('x-client-code', cleanedCode);
+      else legacyHeaders['x-client-code'] = cleanedCode;
+    } else {
+      if (typeof headers.delete === 'function') headers.delete('x-client-code');
+      else delete legacyHeaders['x-client-code'];
     }
   }
 };
@@ -97,7 +65,7 @@ export const supabaseDb = {
       .maybeSingle();
 
     if (error) throw error;
-    return data as unknown as Client;
+    return data as Client | null;
   },
 
   async updateClientStatus(clientId: string, status: Client['status']): Promise<void> {
@@ -118,7 +86,7 @@ export const supabaseDb = {
       .maybeSingle();
 
     if (error) throw error;
-    return data as unknown as ClientBrandInfo;
+    return data as ClientBrandInfo | null;
   },
 
   async saveClientBrandInfo(
@@ -146,7 +114,7 @@ export const supabaseDb = {
         .single();
       
       if (error) throw error;
-      return data as unknown as ClientBrandInfo;
+      return data as ClientBrandInfo;
     } else {
       const { data, error } = await supabase
         .from('client_brand_info')
@@ -165,7 +133,7 @@ export const supabaseDb = {
         .single();
       
       if (error) throw error;
-      return data as unknown as ClientBrandInfo;
+      return data as ClientBrandInfo;
     }
   },
 
@@ -199,7 +167,7 @@ export const supabaseDb = {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return (data || []) as unknown as UploadedFile[];
+    return (data || []) as UploadedFile[];
   },
 
   async uploadFile(
@@ -243,7 +211,7 @@ export const supabaseDb = {
       .single();
 
     if (dbError) throw dbError;
-    return data as unknown as UploadedFile;
+    return data as UploadedFile;
   },
 
   async deleteFile(fileId: string): Promise<void> {

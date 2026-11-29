@@ -57,37 +57,6 @@ export const MEDIOS_PAGO: Record<Payment['medio'], string> = {
   mercadopago: 'Mercado Pago', otro: 'Otro',
 };
 
-// Tipado de las tablas usadas por estas API, incluidas las de la migración nueva.
-// Evita modificar database.ts mientras se integra el resto del panel en paralelo.
-export interface AdminDatabase {
-  public: {
-    Tables: {
-      clients: {
-        Row: Client;
-        Insert: Partial<Omit<Client, 'id' | 'created_at' | 'updated_at'>>;
-        Update: Partial<Omit<Client, 'id' | 'created_at' | 'updated_at'>>;
-        Relationships: [];
-      };
-      payments: {
-        Row: Payment;
-        Insert: Omit<Payment, 'id' | 'created_at'>;
-        Update: Partial<Omit<Payment, 'id' | 'created_at'>>;
-        Relationships: [];
-      };
-      admin_users: {
-        Row: { user_id: string; created_at: string };
-        Insert: { user_id: string };
-        Update: { user_id?: string };
-        Relationships: [];
-      };
-    };
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
-    Enums: Record<string, never>;
-    CompositeTypes: Record<string, never>;
-  };
-}
-
 export interface ProjectPhase {
   id: string;
   client_id: string;

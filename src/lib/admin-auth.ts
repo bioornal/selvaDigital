@@ -1,8 +1,4 @@
 import { supabaseAdmin } from './supabase-server';
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AdminDatabase } from '../types/admin';
-
-const adminDb = supabaseAdmin as unknown as SupabaseClient<AdminDatabase>;
 
 /**
  * Verifica el JWT de Supabase Auth y la pertenencia a admin_users.
@@ -35,7 +31,7 @@ export async function requireAuth(request: Request): Promise<Response | null> {
     });
   }
 
-  const { data: admin, error: adminError } = await adminDb
+  const { data: admin, error: adminError } = await supabaseAdmin
     .from('admin_users')
     .select('user_id')
     .eq('user_id', data.user.id)

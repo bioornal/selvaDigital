@@ -1,38 +1,12 @@
 import type { APIRoute } from 'astro';
 import { Resend } from 'resend';
 import { escapeHtml } from '../../lib/html';
+import { modalidades, tiposProyecto, validarContacto } from '../../lib/contacto-validacion';
 
-interface ContactForm {
-  nombre: string;
-  email: string;
-  mensaje: string;
-  tipoProyecto: string;
-  presupuesto?: string;
-  modalidad?: string;
-}
-
-// Cómo prefiere pagarlo el cliente (mismas opciones que el formulario).
-const modalidadLabels: Record<string, string> = {
-  abono: 'Entrada baja + abono',
-  unico: 'Pago único',
-  nose: 'Todavía no sabe',
-};
-
-function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-}
-
-const projectTypeLabels: Record<string, string> = {
-  landing: 'Landing Page',
-  sitio: 'Sitio Web',
-  ecommerce: 'Tienda Online / E-commerce',
-  amedida: 'Sitio a Medida',
-  sistema: 'Sistema a Medida',
+const projectTypeLabels = {
+  ...tiposProyecto,
   chatbot: 'Asistente con IA para su web',
-  app: 'App a Medida',
   mantenimiento: 'Mantenimiento',
-  otro: 'Otro / No estoy seguro'
 };
 
 // Simple in-memory rate limiting per serverless instance
@@ -53,16 +27,6 @@ function checkRateLimit(ip: string): boolean {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const RESEND_API_KEY = import.meta.env.RESEND_API_KEY;
-  const CONTACT_EMAIL = import.meta.env.CONTACT_EMAIL;
-
-  if (!RESEND_API_KEY || !CONTACT_EMAIL) {
-    console.error('Missing RESEND_API_KEY or CONTACT_EMAIL');
-    return new Response(JSON.stringify({
-      message: 'Error de configuración del servidor'
-    }), { status: 500, headers: { 'Content-Type': 'application/json' } });
-  }
-
   const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
   if (!checkRateLimit(ip)) {
     return new Response(JSON.stringify({
@@ -70,22 +34,19 @@ export const POST: APIRoute = async ({ request }) => {
     }), { status: 429, headers: { 'Content-Type': 'application/json' } });
   }
 
+  const resultado = validarContacto(await request.json().catch(() => null), Date.now());
+  if (resultado.estado === 'descartar') return Response.json({ ok: true });
+  if (resultado.estado === 'invalido') return Response.json({ message: 'Revisá los datos del formulario.' }, { status: 400 });
+
+  const RESEND_API_KEY = import.meta.env.RESEND_API_KEY;
+  const CONTACT_EMAIL = import.meta.env.CONTACT_EMAIL;
+  if (!RESEND_API_KEY || !CONTACT_EMAIL) {
+    console.error('Missing RESEND_API_KEY or CONTACT_EMAIL');
+    return Response.json({ message: 'Error de configuración del servidor' }, { status: 500 });
+  }
+
+  const { nombre, email, mensaje, tipoProyecto, presupuesto, modalidad } = resultado.datos;
   try {
-    const data = await request.json() as ContactForm;
-    const { nombre, email, mensaje, tipoProyecto, presupuesto, modalidad } = data;
-
-    if (!nombre || !email || !mensaje || !tipoProyecto) {
-      return new Response(JSON.stringify({
-        message: 'Todos los campos son requeridos'
-      }), { status: 400, headers: { 'Content-Type': 'application/json' } });
-    }
-
-    if (!isValidEmail(email)) {
-      return new Response(JSON.stringify({
-        message: 'El formato del email no es válido'
-      }), { status: 400, headers: { 'Content-Type': 'application/json' } });
-    }
-
     const resend = new Resend(RESEND_API_KEY);
 
     const { error } = await resend.emails.send({
@@ -106,9 +67,9 @@ export const POST: APIRoute = async ({ request }) => {
 <h2 style="color: #102D35; margin-top: 0;">Nuevo mensaje de contacto</h2>
         <p><strong style="color: #4D6369;">Nombre:</strong> ${escapeHtml(nombre)}</p>
         <p><strong style="color: #4D6369;">Email:</strong> ${escapeHtml(email)}</p>
-        <p><strong style="color: #4D6369;">Tipo de proyecto:</strong> ${escapeHtml(projectTypeLabels[tipoProyecto] || tipoProyecto)}</p>
+        <p><strong style="color: #4D6369;">Tipo de proyecto:</strong> ${escapeHtml(projectTypeLabels[tipoProyecto])}</p>
         <p><strong style="color: #4D6369;">Presupuesto estimado:</strong> ${presupuesto ? escapeHtml(presupuesto) + ' ARS' : 'No especificado'}</p>
-        <p><strong style="color: #4D6369;">Cómo prefiere pagarlo:</strong> ${modalidad ? escapeHtml(modalidadLabels[modalidad] || modalidad) : 'No especificado'}</p>
+        <p><strong style="color: #4D6369;">Cómo prefiere pagarlo:</strong> ${modalidad ? escapeHtml(modalidades[modalidad]) : 'No especificado'}</p>
         <p><strong style="color: #4D6369;">Mensaje:</strong></p>
         <p>${escapeHtml(mensaje)}</p>
                   </td>
@@ -127,9 +88,7 @@ export const POST: APIRoute = async ({ request }) => {
       }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }
 
-    return new Response(JSON.stringify({
-      message: 'Mensaje enviado correctamente'
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    return Response.json({ ok: true });
 
   } catch (error) {
     console.error('Endpoint error:', error);

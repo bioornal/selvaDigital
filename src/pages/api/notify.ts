@@ -5,8 +5,6 @@ import { escapeHtml } from '../../lib/html';
 import { SITE_URL } from '../../lib/constants';
 
 // Estados en los que ya se avisó (o el proyecto pasó de largo): no se reenvía nada.
-type FilaCliente = { id: string; name: string | null; project_type: string | null; access_code: string | null; status: string };
-
 const YA_NOTIFICADO = ['deploy', 'finalizado'];
 
 export const POST: APIRoute = async ({ request }) => {
@@ -28,14 +26,12 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     // 0. Verificar que el código de acceso corresponde a ese cliente (service role).
-    const { data: clienteRow, error: lookupError } = await adminDb
+    const { data: cliente, error: lookupError } = await adminDb
       .from('clients')
       .select('*')
       .eq('id', projectId)
       .eq('access_code', accessCode.trim().toUpperCase())
       .maybeSingle();
-
-    const cliente = clienteRow as unknown as FilaCliente | null;
 
     if (lookupError) {
       console.error('Notify: error buscando cliente:', lookupError.message);
@@ -53,7 +49,7 @@ export const POST: APIRoute = async ({ request }) => {
     // Marcar 'deploy' sólo si sigue sin estarlo (evita doble aviso por carreras).
     const { data: actualizado, error: updateError } = await adminDb
       .from('clients')
-      .update({ status: 'deploy' } as never)
+      .update({ status: 'deploy' })
       .eq('id', cliente.id)
       .not('status', 'in', '(deploy,finalizado)')
       .select('id');

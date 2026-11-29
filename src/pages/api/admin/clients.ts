@@ -3,6 +3,7 @@ import { supabaseAdmin } from '../../../lib/supabase-server';
 import { requireAuth } from '../../../lib/admin-auth';
 import { CAMPOS_CLIENTE, filtrarCampos } from '../../../lib/admin-campos';
 import { generarCodigoPortal } from '../../../lib/codigo-portal';
+import type { Database } from '../../../types/database';
 
 export const GET: APIRoute = async ({ request }) => {
   const unauthorized = await requireAuth(request);
@@ -38,7 +39,9 @@ export const POST: APIRoute = async ({ request }) => {
       body.access_code = generarCodigoPortal();
     }
 
-    const { data, error } = await supabaseAdmin.from('clients').insert(body).select().single();
+    // Supabase valida los valores del cuerpo filtrado y devuelve el error de la escritura.
+    const { data, error } = await supabaseAdmin.from('clients')
+      .insert(body as Database['public']['Tables']['clients']['Insert']).select().single();
 
     if (error) {
       console.log('SUPABASE POST ERROR:', error);

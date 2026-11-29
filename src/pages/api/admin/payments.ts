@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { requireAuth } from '../../../lib/admin-auth';
 import { adminDb, json, esFecha } from '../../../lib/admin-db';
-import { primerPeriodoImpago } from '../../../lib/cobros';
+import { primerPeriodoImpago, type ClienteCobro } from '../../../lib/cobros';
 import { TIPOS_PAGO, MEDIOS_PAGO, type Payment } from '../../../types/admin';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -68,17 +68,17 @@ export const POST: APIRoute = async ({ request }) => {
     ]);
     if (e1 || e2) return json({ error: 'No pude leer el cliente' }, 500);
     if (!cliente) return json({ error: 'No encontré el cliente' }, 404);
-    periodo = primerPeriodoImpago(cliente, pagos ?? []);
+    // Las columnas de texto de Supabase representan los valores del dominio de cobros.
+    periodo = primerPeriodoImpago(cliente as ClienteCobro, pagos ?? []);
     if (!periodo) return json({ error: 'Este cliente no tiene abono configurado' }, 400);
   }
 
   const nuevo: Omit<Payment, 'id' | 'created_at'> = {
     client_id: clientId, tipo, monto, medio, nota,
-    pagado_at: body.pagado_at as string,
+    pagado_at: body.pagado_at,
     periodo: periodo as string | null,
   };
-  // supabase-js no infiere Insert con el tipado manual de AdminDatabase; el objeto ya está validado arriba.
-  const { data, error } = await adminDb.from('payments').insert(nuevo as never).select().single();
+  const { data, error } = await adminDb.from('payments').insert(nuevo).select().single();
 
   if (error) {
     if (error.code === '23505') return json({ error: 'Ese mes ya está registrado como pagado' }, 409);

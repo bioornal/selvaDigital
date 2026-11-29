@@ -33,7 +33,6 @@ export const supabaseAdmin = createClient<Database>(
     },
     // Node 20 no tiene WebSocket nativo; supabase-js exige uno para inicializar
     // el cliente realtime aunque nunca lo usemos.
-    // @ts-expect-error - transport está permitido en runtime
     realtime: { transport: WSWebSocket },
   }
 );

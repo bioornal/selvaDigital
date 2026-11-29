@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../../../lib/supabase-server';
 import { requireAuth } from '../../../../lib/admin-auth';
 import { CAMPOS_CLIENTE, filtrarCampos } from '../../../../lib/admin-campos';
+import type { Database } from '../../../../types/database';
 
 export const GET: APIRoute = async ({ params, request }) => {
   const unauthorized = await requireAuth(request);
@@ -11,7 +12,7 @@ export const GET: APIRoute = async ({ params, request }) => {
   const { data, error } = await supabaseAdmin
     .from('clients')
     .select('*')
-    .eq('id', id)
+    .eq('id', id!)
     .single();
 
   if (error) {
@@ -42,8 +43,8 @@ export const PUT: APIRoute = async ({ request, params }) => {
     }
     const { data, error } = await supabaseAdmin
       .from('clients')
-      .update(body)
-      .eq('id', id)
+      .update(body as Database['public']['Tables']['clients']['Update'])
+      .eq('id', id!)
       .select()
       .single();
 
@@ -71,7 +72,7 @@ export const DELETE: APIRoute = async ({ params, request }) => {
   if (unauthorized) return unauthorized;
 
   const { id } = params;
-  const { error } = await supabaseAdmin.from('clients').delete().eq('id', id);
+  const { error } = await supabaseAdmin.from('clients').delete().eq('id', id!);
 
   if (error) {
     return new Response(JSON.stringify({ error: error.message }), {

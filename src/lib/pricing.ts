@@ -142,9 +142,11 @@ export const CONDICIONES = {
     vencimiento: 'El abono vence cada mes el mismo día en que arrancamos (si ese día no existe en el mes, el último día). Se paga por transferencia y me mandás el comprobante.',
     aguante: `Si se pasa el vencimiento, tenés ${DIAS_AGUANTE} días de margen para pagar sin cortes. Desde el día ${DIAS_AGUANTE + 1} sin pago, el sitio se da de baja y se apaga. Para reactivarlo, pagás lo adeudado y vuelve a estar online.`,
     baja: 'Después de la permanencia mínima te das de baja cuando quieras, avisando antes de tu próximo vencimiento por WhatsApp o email. El abono es un servicio, como internet o la luz: si te das de baja o dejás de pagar, el sitio se apaga.',
+    /** Irse antes de cumplir la permanencia: no hay reintegro. */
+    antesDePermanencia: 'La permanencia mínima es un compromiso. Si dejás de pagar o te das de baja antes de cumplirla, el sitio se apaga igual y lo que ya pagaste (alta y abonos) no se devuelve.',
     dominio: 'El dominio se registra a tu nombre y lo pagás vos. El dominio, los textos y las imágenes son siempre tuyos.',
-    ajuste: 'El abono se actualiza cada 3 meses según la inflación (IPC del INDEC) y te aviso con 30 días de anticipación.',
-    noPromete: 'El abono cubre el sitio y el soporte; no garantiza ventas, posicionamiento ni cantidad de consultas.',
+    ajuste: 'El valor del abono puede actualizarse con el tiempo. Si cambia, te aviso con 30 días de anticipación.',
+    noPromete: 'El abono cubre el sitio y el soporte; no garantiza ventas, posicionamiento ni cantidad de consultas. Atraer clientes depende de vos como dueño del negocio: las redes sociales, la publicidad y las campañas de marketing corren por tu cuenta.',
   },
   unico: {
     pago: '50% al iniciar y 50% contra entrega.',

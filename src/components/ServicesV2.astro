@@ -1,12 +1,19 @@
 ---
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 import ChatPreview from './ChatPreview';
+import { IDENTIDAD_MARCA } from '../lib/pricing';
 
 const services = [
   {
     t: 'Sitios web',
     d: 'Si tu negocio no aparece en Google, no existe. Te armo un sitio rápido, preparado para que te encuentren en tu zona y te escriban por WhatsApp.',
     bullets: ['SEO local configurado desde el lanzamiento', 'Diseñado para que te llamen, no para verse lindo', 'Textos y contenido pensados para tu zona'],
+  },
+  {
+    t: IDENTIDAD_MARCA.nombre,
+    d: 'Diseño una identidad visual para que tu negocio se reconozca donde lo muestres. Podés contratarla sola o sumarla a tu web. Si hacemos las dos, empiezo por la marca.',
+    bullets: ['Mensaje y tono de tu marca', 'Logo y variantes, colores y tipografías', 'Archivos finales y guía de uso'],
+    pricingHref: '#identidad-de-marca',
   },
   {
     t: 'Tienda online',
@@ -57,6 +64,7 @@ const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
             <ul class="service-bullets">
               {s.bullets.map(b => <li><Check size={14} strokeWidth={1.5} aria-hidden="true" /><span>{b}</span></li>)}
             </ul>
+            {s.pricingHref && <a class="link service-price-link" href={s.pricingHref}>Ver precio de identidad de marca</a>}
           </div>
         </article>
       ))}
@@ -76,6 +84,7 @@ const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
             <ul class="service-bullets">
               {s.bullets.map(b => <li><Check size={14} strokeWidth={1.5} aria-hidden="true" /><span>{b}</span></li>)}
             </ul>
+            {s.pricingHref && <a class="link service-price-link" href={s.pricingHref}>Ver precio de identidad de marca</a>}
           </div>
         </details>
       ))}
@@ -147,6 +156,7 @@ const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
   .service-bullets { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; font-size: var(--fs-small); line-height: 1.45; }
   .service-bullets li { display: flex; align-items: flex-start; gap: 10px; }
   .service-bullets :global(svg) { flex-shrink: 0; margin-top: 4px; }
+  .service-price-link { display: inline-block; justify-self: start; font-size: var(--fs-small); }
   .services-closing { border-top: 1px solid var(--line-ice-strong); padding-top: 36px; }
   @media (min-width: 1024px) {
     .chatbot-panel { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 3vw, 48px); }
@@ -158,6 +168,7 @@ const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
     .service-name { font-size: var(--fs-feature); }
     .service-desc { grid-column: span 4; }
     .service-spec { grid-column: span 4; min-width: 0; }
+    .service-price-link { margin-top: 16px; }
   }
 </style>
 

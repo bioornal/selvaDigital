@@ -1,0 +1,31 @@
+---
+import { CONDICIONES, EXTRA_IA, IDENTIDAD_MARCA, formatARS } from '../lib/pricing';
+
+interface Props {
+  detailsPage?: string;
+}
+
+const { detailsPage = '' } = Astro.props;
+---
+
+<div class="landing-extras rule">
+  <p>Opcionales para tu Landing</p>
+  <ul>
+    <li>
+      <a class="link" href={`${detailsPage}#identidad-de-marca`}>{IDENTIDAD_MARCA.nombre}</a>
+      <span>{formatARS(IDENTIDAD_MARCA.precio)} ARS por proyecto, sin abono. {CONDICIONES.unico.pago}</span>
+    </li>
+    <li>
+      <a class="link" href={`${detailsPage}#asistente-ia`}>{EXTRA_IA.nombre}</a>
+      <span>{formatARS(EXTRA_IA.abono.alta)} ARS de alta + {formatARS(EXTRA_IA.abono.mensual)} ARS/mes.</span>
+    </li>
+  </ul>
+</div>
+
+<style>
+  .landing-extras { padding-top: 12px; font-size: var(--fs-small); line-height: 1.45; }
+  p { margin: 0 0 8px; font-weight: 700; }
+  ul { display: grid; gap: 8px 24px; list-style: none; padding: 0; margin: 0; }
+  a { font-weight: 600; }
+  span { display: block; }
+</style>

@@ -126,6 +126,17 @@ export const EXTRA_IA = {
   aclaracion: 'Funciona dentro de tu web. No es un bot de WhatsApp, Instagram ni Facebook.',
 } as const;
 
+export const IDENTIDAD_MARCA = {
+  nombre: 'Identidad de marca',
+  precio: 149_000,
+  incluye: [
+    'Una charla para definir qué querés comunicar y con qué tono',
+    'Una propuesta visual con logo y variantes, paleta y tipografías',
+    'Hasta dos rondas de ajustes',
+    'Archivos finales y una guía breve de aplicación',
+  ],
+} as const;
+
 /** Condiciones de cada modalidad. Se muestran junto a los precios. */
 export const CONDICIONES = {
   abono: {
@@ -179,6 +190,8 @@ export function mensajePlan(plan: Plan, modalidad: Exclude<Modalidad, 'proyecto'
 }
 
 export const linkPlan = (plan: Plan, modalidad: Exclude<Modalidad, 'proyecto'>) => whatsappLink(mensajePlan(plan, modalidad));
+
+export const linkIdentidadMarca = () => whatsappLink('¡Hola Christian! Me interesa trabajar la identidad de marca de mi negocio. ¿Me contás cómo arrancamos y cómo puedo sumarla a una web?');
 
 export const linkExtraIA = (modalidad: 'abono' | 'unico') => whatsappLink(modalidad === 'abono'
   ? `¡Hola Christian! Quiero sumar el asistente con IA a mi web, con abono (${formatARS(EXTRA_IA.abono.alta)} de alta y ${formatARS(EXTRA_IA.abono.mensual)}/mes). ¿Me contás cómo funciona?`

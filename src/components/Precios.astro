@@ -1,16 +1,16 @@
 ﻿---
 import WaIcon from './ui/WaIcon';
+import LandingExtras from './LandingExtras.astro';
 import {
-  PLANES_WEB, SOFTWARE, CONDICIONES, EXTRA_IA, TRANQUILIDAD,
-  formatARS, linkPlan, linkExtraIA, linkSoftware,
+  PLANES_WEB, SOFTWARE, CONDICIONES, EXTRA_IA, IDENTIDAD_MARCA, TRANQUILIDAD,
+  formatARS, linkPlan, linkExtraIA, linkIdentidadMarca, linkSoftware,
 } from '../lib/pricing';
 import { cargarPrecios } from '../lib/pricing-remoto';
 
 // Importes editados desde /admin/precios (si los hay).
 await cargarPrecios();
 
-// En la web se muestra una sola forma de pago: alta + abono mensual.
-// El pago único se ofrece por privado (ver pricing.ts).
+// Los planes web se publican con alta + abono mensual.
 const groups = [{ id: 'web', label: 'Páginas web' }, { id: 'sistemas', label: SOFTWARE.nombre }];
 const iaIncluidaEn = PLANES_WEB.filter(p => p.iaIncluidaEnAbono).map(p => p.nombre).join(' y ');
 ---
@@ -42,6 +42,7 @@ const iaIncluidaEn = PLANES_WEB.filter(p => p.iaIncluidaEnAbono).map(p => p.nomb
           <a class={`btn ${plan.destacado ? 'btn-primary' : 'btn-ghost'}`} href={linkPlan(plan, 'abono')} target="_blank" rel="noopener noreferrer">
             <WaIcon size={18} />Quiero este plan<span class="sr-only">: {plan.nombre}</span>
           </a>
+          {plan.id === 'landing' && <div class="plan-landing-extras"><LandingExtras /></div>}
         </article>
       ))}
     </div>
@@ -65,14 +66,29 @@ const iaIncluidaEn = PLANES_WEB.filter(p => p.iaIncluidaEnAbono).map(p => p.nomb
         </div>
       </details>
 
-      <aside class="ia-extra" aria-labelledby="ia-extra-title">
-        <div class="ia-extra-copy">
+      <article id="identidad-de-marca" class="plan-addon" aria-labelledby="identidad-de-marca-title">
+        <div class="plan-addon-copy">
+          <h3 id="identidad-de-marca-title">{IDENTIDAD_MARCA.nombre}</h3>
+          <p>Podés contratar la identidad sola o sumarla a tu web. Si hacemos las dos, primero defino la identidad y después la aplico al diseño del sitio.</p>
+          <ul>{IDENTIDAD_MARCA.incluye.map(item => <li>{item}</li>)}</ul>
+          <p>Si necesitás naming, packaging o cartelería, te los cotizo aparte. El servicio no incluye gestión de redes ni creación recurrente de contenido.</p>
+        </div>
+        <div>
+          <p class="plan-price"><span class="dot-num">{formatARS(IDENTIDAD_MARCA.precio)}</span><span class="mono">ARS por proyecto</span></p>
+          <p class="plan-total">{CONDICIONES.unico.pago} Sin abono para la identidad.</p>
+          <p class="plan-total">Si la sumás a tu web, este importe se suma al alta. El abono y el calendario de la web siguen según el plan que elijas.</p>
+          <a class="btn btn-ghost" href={linkIdentidadMarca()} target="_blank" rel="noopener noreferrer"><WaIcon size={18} />Consultar por mi marca</a>
+        </div>
+      </article>
+
+      <aside id="asistente-ia" class="plan-addon" aria-labelledby="ia-extra-title">
+        <div class="plan-addon-copy">
           <h3 id="ia-extra-title">{EXTRA_IA.nombre}</h3>
           <p>{EXTRA_IA.descripcion}</p>
           <ul>{EXTRA_IA.incluye.map(item => <li>{item}</li>)}</ul>
           <p class="ia-extra-note">{EXTRA_IA.aclaracion}</p>
         </div>
-        <div class="ia-extra-price">
+        <div>
           <p class="plan-price"><span class="dot-num">+{formatARS(EXTRA_IA.abono.alta)}</span><span class="mono">ARS de alta</span></p>
           <p class="monthly-price">+ {formatARS(EXTRA_IA.abono.mensual)}<span>/mes</span></p>
           {iaIncluidaEn && <p class="mono price-detail">Ya incluido en {iaIncluidaEn}</p>}
@@ -137,6 +153,13 @@ const iaIncluidaEn = PLANES_WEB.filter(p => p.iaIncluidaEnAbono).map(p => p.nomb
     });
   });
 
+  // Mostrá la tarjeta antes de que el navegador siga el ancla.
+  document.querySelectorAll<HTMLAnchorElement>('a[href="#identidad-de-marca"]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (tabs[0].getAttribute('aria-selected') !== 'true') activateTab(0);
+    });
+  });
+
   // Celular: al tabular dentro del carrusel, la tarjeta enfocada entra entera.
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLElement>('#planes .snap-row').forEach(row => {
@@ -184,6 +207,7 @@ const iaIncluidaEn = PLANES_WEB.filter(p => p.iaIncluidaEnAbono).map(p => p.nomb
   .plan-features li { font-size: var(--fs-small); line-height: 1.45; padding: 12px 0; border-top: 1px solid var(--line-ice); text-wrap: pretty; }
   .plan-extra { font-size: var(--fs-small); line-height: 1.45; margin: 0 0 20px; color: var(--on-ice); }
   .plan-extra mark { background: var(--lime); color: var(--petrol); padding: 0 .2em; font-weight: 700; }
+  .plan-landing-extras { margin-top: 20px; }
   .spec-column .btn { padding: 12px; width: 100%; text-align: center; }
   .plan-reassurance { margin: 28px 0 0; font-size: var(--fs-small); font-weight: 600; color: var(--on-ice); }
 
@@ -204,14 +228,14 @@ const iaIncluidaEn = PLANES_WEB.filter(p => p.iaIncluidaEnAbono).map(p => p.nomb
   .conditions-columns { display: grid; gap: 12px 32px; }
 
   /* Extra: asistente con IA */
-  .ia-extra { display: grid; gap: 24px; margin-top: 48px; padding-top: 32px; border-top: 2px solid var(--petrol); }
-  .ia-extra h3 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 800; line-height: 1.1; margin: 0 0 12px; color: var(--petrol); }
-  .ia-extra-copy > p { margin: 0 0 16px; color: var(--on-ice-soft); font-size: var(--fs-small); line-height: 1.55; max-width: 62ch; }
-  .ia-extra ul { list-style: none; padding: 0; margin: 0 0 16px; font-size: var(--fs-small); line-height: 1.45; color: var(--on-ice); }
-  .ia-extra li { padding: 8px 0; border-top: 1px solid var(--line-ice); text-wrap: pretty; }
+  .plan-addon { display: grid; gap: 24px; margin-top: 48px; padding-top: 32px; border-top: 2px solid var(--petrol); }
+  .plan-addon h3 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 800; line-height: 1.1; margin: 0 0 12px; color: var(--petrol); }
+  .plan-addon-copy > p { margin: 0 0 16px; color: var(--on-ice-soft); font-size: var(--fs-small); line-height: 1.55; max-width: 62ch; }
+  .plan-addon ul { list-style: none; padding: 0; margin: 0 0 16px; font-size: var(--fs-small); line-height: 1.45; color: var(--on-ice); }
+  .plan-addon li { padding: 8px 0; border-top: 1px solid var(--line-ice); text-wrap: pretty; }
   .ia-extra-note { margin: 0 !important; font-weight: 600; color: var(--on-ice) !important; }
-  .ia-extra .btn { width: 100%; }
-  @media (min-width: 900px) { .ia-extra { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: 48px; } }
+  .plan-addon .btn { width: 100%; }
+  @media (min-width: 900px) { .plan-addon { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: 48px; } }
 
   /* Sistemas para tu negocio: opciones por problema + proceso */
   .software-intro { margin: 0 0 32px; max-width: 62ch; font-size: var(--fs-lede); line-height: 1.5; color: var(--on-ice); }

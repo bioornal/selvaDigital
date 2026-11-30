@@ -5,6 +5,7 @@
 export const prerender = true;
 
 import Layout from '../layouts/Layout.astro';
+import LandingExtras from '../components/LandingExtras.astro';
 import WaIcon from '../components/ui/WaIcon';
 import { IMG, LOGO, cld, cldSrcset } from '../lib/cloudinary';
 import { whatsappLink, WHATSAPP_URL } from '../lib/constants';
@@ -200,6 +201,7 @@ const preguntas = [
             <a href={waPlan(p)} class={`btn ${p.destacado ? 'btn-primary' : 'btn-ghost'}`} target="_blank" rel="noopener noreferrer" data-wa-origen={`landing-plan-${p.id}`}>
               <WaIcon size={18} />Quiero este plan<span class="sr-only">: {p.nombre}</span>
             </a>
+            {p.id === 'landing' && <div class="lp-plan-extras"><LandingExtras detailsPage="/" /></div>}
           </li>
         ))}
       </ul>
@@ -429,6 +431,7 @@ const preguntas = [
   .lp-plan-price .mono { color: var(--on-petrol-dim); }
   .lp-plan-month { font-size: var(--fs-small); color: var(--on-petrol-soft); margin-top: 6px !important; }
   .lp-plan .btn { width: 100%; }
+  .lp-plan-extras { grid-column: 1 / -1; }
   @media (min-width: 1024px) {
     .lp-plan { grid-template-columns: 1.1fr 1.3fr 1.2fr auto; align-items: center; gap: clamp(20px, 3vw, 48px); padding: 32px 0; }
     .lp-plan .btn { width: auto; }

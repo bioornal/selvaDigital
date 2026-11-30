@@ -1,0 +1,69 @@
+---
+import IndustryWebExamples from './IndustryWebExamples';
+---
+
+<section id="ejemplos-por-rubro" class="section on-ice industry-section" aria-labelledby="industry-title">
+  <div class="wrap industry-grid">
+    <header class="industry-heading">
+      <h2 id="industry-title" class="h2">Cómo sería una web para tu rubro</h2>
+      <p class="lede">Elegí tu rubro y mirá qué problema resuelvo, qué implemento y cómo cambia la conversación con tus clientes.</p>
+    </header>
+    <IndustryWebExamples client:visible />
+  </div>
+</section>
+
+<style is:global>
+  .industry-section { border-bottom: 1px solid var(--line-ice); }
+  .industry-grid { display: grid; align-items: start; gap: 32px; }
+  .industry-heading h2 { margin: 0 0 18px; }
+  .industry-heading .lede { color: var(--on-ice-soft); margin: 0; }
+  .industry-list { display: block; min-width: 0; border-bottom: 1px solid var(--line-ice-strong); }
+  @media (min-width: 1024px) {
+    .industry-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); }
+    .industry-heading h2 { max-width: 13ch; }
+  }
+  .industry-tab { border-top: 1px solid var(--line-ice-strong); }
+  .industry-tab > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 12px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .industry-tab > summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) { .industry-tab > summary:hover { background: var(--line-ice); } }
+  .industry-tab > summary:focus-visible { outline: 2px solid var(--petrol); outline-offset: -2px; }
+  .industry-tab > summary svg { flex: none; }
+  .industry-tab-label { display: grid; gap: 2px; margin: 0; }
+  .industry-tab-label strong { font-size: var(--fs-title); line-height: 1.2; }
+  .industry-tab-label span { color: var(--on-ice-soft); font-size: var(--fs-small); }
+  .industry-tab .industry-expand, .industry-tab[data-enhanced] .industry-chevron { display: none; }
+  .industry-tab[data-enhanced] .industry-expand { display: block; }
+  .industry-tab[open] .industry-chevron { transform: rotate(180deg); }
+
+  .industry-example { display: grid; align-items: start; gap: 24px; padding: 16px 12px 24px; }
+  .industry-copy { min-width: 0; }
+  .industry-copy p + p { margin-top: 14px; }
+  .industry-badge { color: var(--on-ice-soft); }
+  .industry-badge span { display: inline-block; padding: 3px 8px; box-shadow: inset 0 0 0 1px var(--line-ice-strong); }
+  .industry-badge .industry-badge-real { color: var(--petrol); background: var(--lime); box-shadow: inset 0 0 0 1px var(--petrol); }
+  .industry-demo { min-width: 0; padding: clamp(16px, 3vw, 32px); }
+  .industry-demo figcaption { color: var(--on-petrol-soft); margin-bottom: 12px; }
+  .industry-demo h4 { margin: 0 0 16px; }
+  .industry-demo dl { margin: 0; }
+  .industry-demo dl div { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--line-petrol-strong); }
+  .industry-demo dt { color: var(--on-petrol-soft); font-size: var(--fs-small); }
+  .industry-demo dd { margin: 0; }
+  .industry-demo-action { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-petrol-strong); }
+  .industry-demo-action strong { padding: 2px 5px; color: var(--petrol); background: var(--lime); box-decoration-break: clone; }
+  @media (min-width: 700px) {
+    .industry-example { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); }
+  }
+
+  /* Pantalla expandida (portal en body) */
+  .industry-screen-body { width: min(100%, 1040px); margin-inline: auto; padding: 88px var(--gutter) clamp(24px, 7vw, 80px); }
+  .industry-screen-title { margin: 0 0 8px; min-width: 0; overflow-wrap: break-word; }
+  .industry-screen-body .industry-example { padding: 16px 0 0; }
+</style>

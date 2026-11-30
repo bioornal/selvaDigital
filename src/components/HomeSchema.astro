@@ -1,0 +1,84 @@
+---
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/constants';
+import { EXTRA_IA, IDENTIDAD_MARCA, PLANES_WEB, SOFTWARE } from '../lib/pricing';
+import { cargarPrecios } from '../lib/pricing-remoto';
+import { INSTAGRAM_URL, SERVICE_PAGES } from '../lib/service-pages';
+
+interface Props {
+  home: URL;
+}
+
+const { home } = Astro.props;
+await cargarPrecios();
+
+const url = (fragment: string) => new URL(fragment, home).href;
+const person = { '@id': url('#person') };
+const areaServed = { '@type': 'Country', name: 'Argentina' };
+const service = (name: string, path?: string) => ({
+  '@type': 'Service', name, provider: person, areaServed,
+  ...(path && { url: url(path) }),
+});
+const subscription = (name: string, alta: number, mensual: number, fragment: string, path: string) => ({
+  '@type': 'Offer',
+  itemOffered: service(name, path),
+  url: url(fragment),
+  priceSpecification: [
+    { '@type': 'UnitPriceSpecification', name: 'Alta', price: alta, priceCurrency: 'ARS' },
+    { '@type': 'UnitPriceSpecification', name: 'Abono mensual', price: mensual, priceCurrency: 'ARS', unitCode: 'MON' },
+  ],
+});
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      ...person,
+      name: 'Christian Speziali',
+      jobTitle: 'Desarrollador web freelance',
+      url: home.href,
+      telephone: CONTACT_PHONE,
+      email: CONTACT_EMAIL,
+      sameAs: [INSTAGRAM_URL],
+      image: 'https://res.cloudinary.com/djtvjkcu6/image/upload/v1778507882/SelvaDigital/yo_perfil_ekrrxc.jpg',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Puerto Iguazú',
+        addressRegion: 'Misiones',
+        addressCountry: 'AR',
+      },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Planes y servicios de Selva Digital',
+        itemListElement: [
+          ...PLANES_WEB.map(plan => subscription(plan.nombre, plan.abono.alta, plan.abono.mensual, '#planes', SERVICE_PAGES.web.path)),
+          {
+            '@type': 'Offer',
+            itemOffered: service(IDENTIDAD_MARCA.nombre, SERVICE_PAGES.brand.path),
+            url: url('#identidad-de-marca'),
+            price: IDENTIDAD_MARCA.precio,
+            priceCurrency: 'ARS',
+          },
+          subscription(EXTRA_IA.nombre, EXTRA_IA.abono.alta, EXTRA_IA.abono.mensual, '#asistente-ia', SERVICE_PAGES.chatbot.path),
+          {
+            '@type': 'Offer',
+            itemOffered: service(SOFTWARE.nombre),
+            url: url('#planes'),
+            priceSpecification: { '@type': 'PriceSpecification', minPrice: SOFTWARE.desde, priceCurrency: 'ARS' },
+          },
+        ],
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': url('#website'),
+      url: home.href,
+      name: 'Selva Digital',
+      inLanguage: 'es-AR',
+      publisher: person,
+    },
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

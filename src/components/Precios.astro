@@ -154,7 +154,7 @@ const iaIncluidaEn = PLANES_WEB.filter(p => p.iaIncluidaEnAbono).map(p => p.nomb
   });
 
   // Mostrá la tarjeta antes de que el navegador siga el ancla.
-  document.querySelectorAll<HTMLAnchorElement>('a[href="#identidad-de-marca"]').forEach(link => {
+  document.querySelectorAll<HTMLAnchorElement>('a[href="#identidad-de-marca"], a[href="/#identidad-de-marca"]').forEach(link => {
     link.addEventListener('click', () => {
       if (tabs[0].getAttribute('aria-selected') !== 'true') activateTab(0);
     });

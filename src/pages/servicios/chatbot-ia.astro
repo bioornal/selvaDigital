@@ -1,0 +1,49 @@
+---
+export const prerender = true;
+
+import ServiceLayout from '../../layouts/ServiceLayout.astro';
+import { IMPASTO_URL } from '../../lib/service-pages';
+import { EXTRA_IA, PLANES_WEB, formatARS, linkExtraIA } from '../../lib/pricing';
+import { cargarPrecios } from '../../lib/pricing-remoto';
+
+await cargarPrecios();
+const { alta, mensual } = EXTRA_IA.abono;
+const planesConIA = PLANES_WEB.filter(plan => plan.iaIncluidaEnAbono).map(plan => plan.nombre);
+---
+
+<ServiceLayout
+  service="chatbot"
+  heading="Chatbot con IA para sitios web"
+  description="Integro un asistente que responde con los datos de tu negocio, toma pedidos o reservas y guarda las conversaciones. Probalo en Impasto Pizzería."
+  intro="Soy Christian Speziali, de Selva Digital. Integro un asistente dentro de tu sitio que responde usando el catálogo, los horarios y las políticas de tu negocio. También puede tomar un pedido o una reserva y dejarte el contacto para que confirmes la operación."
+  cta="Consultar por el asistente"
+  contactUrl={linkExtraIA('abono')}
+  offers={{
+    '@type': 'Offer',
+    priceSpecification: [
+      { '@type': 'UnitPriceSpecification', name: 'Alta', price: alta, priceCurrency: 'ARS' },
+      { '@type': 'UnitPriceSpecification', name: 'Abono mensual', price: mensual, priceCurrency: 'ARS', unitCode: 'MON' },
+    ],
+  }}
+>
+  <section aria-labelledby="flujo-chat">
+    <h2 id="flujo-chat" class="h3">Qué resuelve dentro de tu web</h2>
+    <ol>
+      <li>Reúno con vos los datos que usa el chat, como precios, horarios y políticas.</li>
+      <li>El asistente atiende en tu sitio y puede pedir los datos que necesita tu negocio para seguir una consulta.</li>
+      <li>La conversación queda en un panel para que puedas revisar el pedido o la reserva y confirmarla.</li>
+    </ol>
+    <p>{EXTRA_IA.aclaracion}</p>
+  </section>
+  <section aria-labelledby="ejemplo-chat">
+    <h2 id="ejemplo-chat" class="h3">Cómo funciona en Impasto Pizzería</h2>
+    <p>En Impasto el asistente forma parte del sitio de la pizzería. Podés abrir el chat y preguntar por la carta. En el flujo de delivery solicita la zona y la dirección antes de confirmar el pedido.</p>
+    <p><a class="link" href={IMPASTO_URL} target="_blank" rel="noopener noreferrer">Probar el asistente en Impasto</a></p>
+  </section>
+  <section aria-labelledby="precio-chat">
+    <h2 id="precio-chat" class="h3">Cuánto cuesta sumar el asistente</h2>
+    <p>Como extra para una web, cuesta <strong>{formatARS(alta)} ARS de alta y {formatARS(mensual)} ARS por mes</strong>.</p>
+    {planesConIA.length > 0 && <p>Ya está incluido en {planesConIA.join(' y ')}. <a class="link" href="/#asistente-ia">Ver el detalle en Precios</a>.</p>}
+    <p>Si ya tenés sitio, pasame el enlace y dos o tres consultas que recibís seguido. Así puedo revisar qué información tendría que usar el chat y cómo lo integraríamos.</p>
+  </section>
+</ServiceLayout>

@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { whatsappLink } from '../lib/constants';
 import WaIcon from './ui/WaIcon';
 import { LOGO } from '../lib/cloudinary';
+import { INSTAGRAM_URL } from '../lib/service-pages';
 
 const menuItems = [
-  { href: '#portfolio', label: 'Trabajos' },
-  { href: '#servicios', label: 'Servicios' },
-  { href: '#sobre', label: 'Cómo trabajo' },
-  { href: '#planes', label: 'Precios' },
-  { href: '#faq', label: 'Preguntas' },
+  { href: '/#portfolio', label: 'Trabajos' },
+  { href: '/#servicios', label: 'Servicios' },
+  { href: '/#sobre', label: 'Cómo trabajo' },
+  { href: '/#planes', label: 'Precios' },
+  { href: '/#faq', label: 'Preguntas' },
 ];
 
 const WA_HEADER = whatsappLink('¡Hola Christian! Vi tu web y quiero consultarte por un proyecto.');
@@ -118,7 +119,7 @@ const Header = () => {
             </a>
             <div className="mono flex justify-between text-[var(--on-petrol-dim)]">
               <a href="/portal" className="no-underline">Portal clientes</a>
-              <a href="https://www.instagram.com/selvadigital_creaciones/" target="_blank" rel="noopener noreferrer" className="no-underline">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="no-underline">
                 Instagram ↗
               </a>
             </div>

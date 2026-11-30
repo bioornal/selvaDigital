@@ -5,35 +5,8 @@ import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton';
 import '../styles/global.css';
 import { LOGO } from '../lib/cloudinary';
-import { PLANES_WEB, SOFTWARE, EXTRA_IA } from '../lib/pricing';
-import { cargarPrecios } from '../lib/pricing-remoto';
-
-// Importes editados desde /admin/precios (si los hay) antes de armar el schema.
-await cargarPrecios();
-
-// Ofertas para Google, armadas desde la fuente única de precios.
-const ofertas = [
-  ...PLANES_WEB.flatMap((p) => [
-    {
-      "@type": "Offer", "name": `${p.nombre} — alta + abono mensual`, "price": String(p.abono.alta), "priceCurrency": "ARS",
-      "priceSpecification": [
-        { "@type": "UnitPriceSpecification", "name": "Alta", "price": p.abono.alta, "priceCurrency": "ARS" },
-        { "@type": "UnitPriceSpecification", "name": "Abono mensual", "price": p.abono.mensual, "priceCurrency": "ARS", "billingDuration": "P1M", "unitCode": "MON" },
-      ],
-    },
-  ]),
-  {
-    "@type": "Offer", "name": `${EXTRA_IA.nombre} (extra)`, "price": String(EXTRA_IA.abono.alta), "priceCurrency": "ARS",
-    "priceSpecification": [
-      { "@type": "UnitPriceSpecification", "name": "Alta", "price": EXTRA_IA.abono.alta, "priceCurrency": "ARS" },
-      { "@type": "UnitPriceSpecification", "name": "Abono mensual", "price": EXTRA_IA.abono.mensual, "priceCurrency": "ARS", "billingDuration": "P1M", "unitCode": "MON" },
-    ],
-  },
-  { "@type": "Offer", "name": SOFTWARE.nombre, "priceSpecification": { "@type": "PriceSpecification", "minPrice": SOFTWARE.desde, "priceCurrency": "ARS" } },
-];
-const montos = [...PLANES_WEB.map((p) => p.abono.alta), SOFTWARE.desde];
-const fmt = (n: number) => `$${n.toLocaleString('es-AR')}`;
-const priceRange = `${fmt(Math.min(...montos))} - ${fmt(Math.max(...montos))} ARS`;
+import { SITE_URL } from '../lib/constants';
+import HomeSchema from '../components/HomeSchema.astro';
 
 interface Props {
   title?: string;
@@ -55,71 +28,17 @@ const {
 } = Astro.props;
 const esLanding = variant === 'landing';
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://www.selvadigitalweb.com');
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonicalURL = new URL(pathname, Astro.site ?? SITE_URL);
 const googleAnalyticsId = import.meta.env.PUBLIC_GA_ID;
 // Pixel de Meta (conjunto de datos «Selva Digital Web»). El ID es público: se ve en el código
 // de cualquier página con Pixel. PUBLIC_META_PIXEL_ID en Vercel lo reemplaza si hace falta.
 const metaPixelId = import.meta.env.PUBLIC_META_PIXEL_ID || '2366670044130352';
 
-const schemaOrgJSON = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": "https://www.selvadigitalweb.com/#person",
-      "name": "Christian Speziali",
-      "alternateName": "Selva Digital",
-      "description": "Desarrollador web freelance — diseño, desarrollo, e-commerce, sistemas a medida y chatbots con IA para PyMEs en Argentina",
-      "url": "https://www.selvadigitalweb.com",
-      "telephone": "+54-9-3757-652003",
-      "email": "info.selvadigital@gmail.com",
-      "image": "https://res.cloudinary.com/djtvjkcu6/image/upload/v1778507882/SelvaDigital/yo_perfil_ekrrxc.jpg",
-      "jobTitle": "Desarrollador web freelance",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Puerto Iguazú",
-        "addressRegion": "Misiones",
-        "addressCountry": "AR"
-      },
-      "areaServed": { "@type": "Country", "name": "Argentina" }
-    },
-    {
-      "@type": "ProfessionalService",
-      "@id": "https://www.selvadigitalweb.com/#service",
-      "name": "Selva Digital",
-      "url": "https://www.selvadigitalweb.com",
-      "image": LOGO.og,
-      "logo": LOGO.square,
-      "telephone": "+54-9-3757-652003",
-      "email": "info.selvadigital@gmail.com",
-      "priceRange": priceRange,
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Puerto Iguazú",
-        "addressRegion": "Misiones",
-        "addressCountry": "AR"
-      },
-      "areaServed": { "@type": "Country", "name": "Argentina" },
-      "provider": { "@id": "https://www.selvadigitalweb.com/#person" },
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Planes y servicios",
-        "itemListElement": ofertas
-      }
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://www.selvadigitalweb.com/#website",
-      "url": "https://www.selvadigitalweb.com",
-      "name": "Selva Digital",
-      "inLanguage": "es-AR",
-      "publisher": { "@id": "https://www.selvadigitalweb.com/#service" }
-    }
-  ]
-};
+
 ---
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -130,7 +49,7 @@ const schemaOrgJSON = {
     <title>{title}</title>
     <meta name="description" content={description}>
     <link rel="canonical" href={canonicalURL} />
-    {/* La landing es sólo para anuncios: fuera de Google, así no compite con la home ni ensucia el «Vengo del anuncio». */}
+    {/* La landing de anuncios y las páginas de error quedan fuera de búsqueda. */}
     {noindex && <meta name="robots" content="noindex, follow" />}
     <ClientRouter />
     <meta name="author" content="Selva Digital">
@@ -146,6 +65,8 @@ const schemaOrgJSON = {
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={title}>
     <meta name="twitter:description" content={description}>
+    <meta name="twitter:image" content={LOGO.og}>
+    <meta name="twitter:image:alt" content="Selva Digital — desarrollo web freelance para PyMEs">
 
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
@@ -158,7 +79,8 @@ const schemaOrgJSON = {
     <meta name="theme-color" content="#102D35" />
     <script is:inline>document.documentElement.classList.add("js");</script>
 
-    <script type="application/ld+json" set:html={JSON.stringify(schemaOrgJSON)} />
+    {!noindex && pathname === '/' && <HomeSchema home={canonicalURL} />}
+    <slot name="head" />
     {googleAnalyticsId && (
       <>
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`}></script>

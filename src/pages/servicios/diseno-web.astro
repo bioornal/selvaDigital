@@ -1,0 +1,61 @@
+---
+export const prerender = true;
+
+import ServiceLayout from '../../layouts/ServiceLayout.astro';
+import { whatsappLink } from '../../lib/constants';
+import { CONDICIONES, PLANES_WEB, formatARS } from '../../lib/pricing';
+import { cargarPrecios } from '../../lib/pricing-remoto';
+
+await cargarPrecios();
+
+const usoPlan: Record<string, string> = {
+  landing: 'Una sola página para explicar una oferta y llevar la consulta a WhatsApp o a un formulario.',
+  corporativo: 'De 3 a 5 páginas para separar servicios, galería, ubicación y contacto.',
+  extendido: 'Más de 5 páginas si cada línea de servicios necesita su propio espacio y navegación.',
+  ecommerce: 'Catálogo con carrito y cobro con Mercado Pago. Incluye panel de productos, stock y pedidos.',
+};
+---
+
+<ServiceLayout
+  service="web"
+  heading="Diseño web en Puerto Iguazú, Misiones"
+  description="Diseño sitios web para PyMEs desde Puerto Iguazú. Compará planes de landing, sitios de varias páginas y tiendas online, con ejemplos reales."
+  intro="Soy Christian Speziali, desarrollador freelance detrás de Selva Digital. Desde Puerto Iguazú, Misiones, diseño sitios para comercios, alojamientos y prestadores de servicios de toda Argentina. Según cómo atendés o vendés, puedo armarte una página de consultas, un sitio de varias secciones o una tienda con cobro online."
+  cta="Contame qué web necesitás"
+  contactUrl={whatsappLink('¡Hola Christian! Quiero consultar por el diseño web para mi negocio.')}
+>
+  <section aria-labelledby="tipos-web">
+    <h2 id="tipos-web" class="h3">Qué tipo de web te conviene</h2>
+    <p>Si tu cliente te escribe para pedir presupuesto, una landing puede alcanzar. Si necesita comparar varios servicios antes de escribirte, conviene darles páginas propias. La tienda tiene sentido cuando querés que la persona elija productos y pague desde el sitio.</p>
+    <dl class="web-plans">
+      {PLANES_WEB.map(plan => (
+        <div>
+          <dt><strong>{plan.nombre}</strong></dt>
+          <dd>{usoPlan[plan.id]}</dd>
+          <dd>{formatARS(plan.abono.alta)} ARS de alta + {formatARS(plan.abono.mensual)} ARS al mes. Mínimo {plan.abono.permanenciaMeses} meses.</dd>
+        </div>
+      ))}
+    </dl>
+    <p><a href="/#planes" class="link">Compará qué incluye cada plan</a></p>
+  </section>
+  <section aria-labelledby="ejemplos-web">
+    <h2 id="ejemplos-web" class="h3">Dos sitios que hice para negocios de Puerto Iguazú</h2>
+    <ul>
+      <li><a class="link" href="https://arumalodgeiguazu.com/" target="_blank" rel="noopener noreferrer">Aruma Lodge</a>. El sitio muestra los departamentos y cuenta con un motor de reservas directas.</li>
+      <li><a class="link" href="https://olietta-joyeria.netlify.app/" target="_blank" rel="noopener noreferrer">Olietta Joyería</a>. Organicé el catálogo por material y medida, con consultas por WhatsApp y un panel para administrar las piezas.</li>
+    </ul>
+    <p><a class="link" href="/#portfolio">Ver más trabajos</a></p>
+    <p><a class="link" href="/#ejemplos-por-rubro">Ver ejemplos de webs por rubro</a></p>
+  </section>
+  <section aria-labelledby="abono-web">
+    <h2 id="abono-web" class="h3">Qué cubre el abono y a nombre de quién queda el dominio</h2>
+    <p>{CONDICIONES.abono.incluye[0]}. También cubre cambios chicos y soporte según las <a class="link" href="/condiciones">condiciones del servicio</a>. {CONDICIONES.abono.dominio}</p>
+    <p>Para orientarte, contame qué vendés, en qué localidades atendés y qué querés que haga quien entra al sitio. Con eso puedo proponerte el alcance y explicarte el costo antes de empezar.</p>
+  </section>
+</ServiceLayout>
+
+<style>
+  .web-plans { margin: 20px 0 16px; }
+  .web-plans > div { padding-block: 12px; border-top: 1px solid var(--line-ice-strong); }
+  .web-plans dd { margin: 4px 0 0; }
+</style>

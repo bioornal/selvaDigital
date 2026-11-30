@@ -2,18 +2,21 @@
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 import ChatPreview from './ChatPreview';
 import { IDENTIDAD_MARCA } from '../lib/pricing';
+import { IMPASTO_URL, SERVICE_PAGES } from '../lib/service-pages';
 
 const services = [
   {
     t: 'Sitios web',
-    d: 'Si tu negocio no aparece en Google, no existe. Te armo un sitio rápido, preparado para que te encuentren en tu zona y te escriban por WhatsApp.',
-    bullets: ['SEO local configurado desde el lanzamiento', 'Diseñado para que te llamen, no para verse lindo', 'Textos y contenido pensados para tu zona'],
+    d: 'Diseño sitios para PyMEs desde Puerto Iguazú, Misiones. Organizo tus servicios, tu zona de atención y el contacto para que tus clientes encuentren lo que necesitan y puedan escribirte.',
+    bullets: ['Diseño adaptado al celular', 'Formulario o botón de WhatsApp según el plan', 'Textos y contenido pensados para tu negocio'],
+    detail: { href: SERVICE_PAGES.web.path, label: 'Ver opciones de diseño web' },
   },
   {
     t: IDENTIDAD_MARCA.nombre,
     d: 'Diseño una identidad visual para que tu negocio se reconozca donde lo muestres. Podés contratarla sola o sumarla a tu web. Si hacemos las dos, empiezo por la marca.',
     bullets: ['Mensaje y tono de tu marca', 'Logo y variantes, colores y tipografías', 'Archivos finales y guía de uso'],
     pricingHref: '#identidad-de-marca',
+    detail: { href: SERVICE_PAGES.brand.path, label: 'Ver qué incluye la identidad de marca' },
   },
   {
     t: 'Tienda online',
@@ -27,8 +30,8 @@ const services = [
   },
   {
     t: 'SEO local',
-    d: 'Dejo tu web preparada para que Google entienda qué vendés y dónde, y la muestre cuando buscan tu rubro en tu zona. El posicionamiento orgánico se construye en meses, no en días: si necesitás estar primero desde el arranque, eso es publicidad paga y va aparte.',
-    bullets: ['Google entiende qué vendés y dónde', 'Visitas que no dependen de pagar publicidad', 'Resultados que crecen mes a mes'],
+    d: 'Organizo tus servicios y datos de contacto para que los buscadores puedan entender qué ofrecés y en qué zona atendés. El alcance del trabajo SEO depende del plan web y los resultados dependen de cada búsqueda.',
+    bullets: ['Servicios y zona de atención claros', 'Títulos y descripciones de las páginas', 'Consultas y ubicación fáciles de encontrar'],
   },
   {
     t: 'Apps a medida',
@@ -42,7 +45,6 @@ const features = [
   { title: 'Atiende a toda hora', desc: 'Quien entra a tu web puede consultar de noche, los domingos o feriados. El chat responde aunque vos estés descansando.' },
   { title: 'Sabés cuánto vendiste', desc: 'Desde un solo panel ves qué consultas del chat de tu web se convirtieron en ventas y dónde se quedaron en el camino.' },
 ];
-const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
 ---
 
 <section id="servicios" class="section on-ice" aria-labelledby="services-title">
@@ -65,6 +67,7 @@ const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
               {s.bullets.map(b => <li><Check size={14} strokeWidth={1.5} aria-hidden="true" /><span>{b}</span></li>)}
             </ul>
             {s.pricingHref && <a class="link service-price-link" href={s.pricingHref}>Ver precio de identidad de marca</a>}
+            {s.detail && <a class="link service-price-link" href={s.detail.href}>{s.detail.label}</a>}
           </div>
         </article>
       ))}
@@ -85,6 +88,7 @@ const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
               {s.bullets.map(b => <li><Check size={14} strokeWidth={1.5} aria-hidden="true" /><span>{b}</span></li>)}
             </ul>
             {s.pricingHref && <a class="link service-price-link" href={s.pricingHref}>Ver precio de identidad de marca</a>}
+            {s.detail && <a class="link service-price-link" href={s.detail.href}>{s.detail.label}</a>}
           </div>
         </details>
       ))}
@@ -111,7 +115,8 @@ const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
           </dl>
         </details>
         <div class="chatbot-actions">
-          <a class="btn btn-primary rounded-none" href={LIVE_BOT_URL} target="_blank" rel="noopener noreferrer">Probalo en Impasto <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></a>
+          <a class="btn btn-primary rounded-none" href={IMPASTO_URL} target="_blank" rel="noopener noreferrer">Probalo en Impasto <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></a>
+          <a class="btn btn-ghost rounded-none" href={SERVICE_PAGES.chatbot.path}>Cómo funciona el asistente</a>
         </div>
       </div>
       <div class="chatbot-preview"><ChatPreview client:visible /></div>
@@ -156,7 +161,7 @@ const LIVE_BOT_URL = 'https://www.impastopizzas.com/';
   .service-bullets { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; font-size: var(--fs-small); line-height: 1.45; }
   .service-bullets li { display: flex; align-items: flex-start; gap: 10px; }
   .service-bullets :global(svg) { flex-shrink: 0; margin-top: 4px; }
-  .service-price-link { display: inline-block; justify-self: start; font-size: var(--fs-small); }
+  .service-price-link { display: block; width: fit-content; justify-self: start; font-size: var(--fs-small); }
   .services-closing { border-top: 1px solid var(--line-ice-strong); padding-top: 36px; }
   @media (min-width: 1024px) {
     .chatbot-panel { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 3vw, 48px); }

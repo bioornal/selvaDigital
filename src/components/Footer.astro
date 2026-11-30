@@ -2,10 +2,12 @@
 import { WHATSAPP_URL, whatsappLink } from '../lib/constants';
 import WaIcon from './ui/WaIcon';
 import { LOGO } from '../lib/cloudinary';
+import { INSTAGRAM_URL, SERVICE_PAGES } from '../lib/service-pages';
 const cols = [
   { title: 'Servicios', items: [
-    { label: 'Sitios web', href: '/#servicios' }, { label: 'E-commerce', href: '/#servicios' },
-    { label: 'Sistemas a medida', href: '/#servicios' }, { label: 'Chatbots IA', href: '/#servicios' }, { label: 'SEO local', href: '/#servicios' },
+    { label: 'Sitios web', href: SERVICE_PAGES.web.path }, { label: 'E-commerce', href: '/#servicios' },
+    { label: 'Sistemas a medida', href: '/#servicios' }, { label: 'Asistente con IA', href: SERVICE_PAGES.chatbot.path },
+    { label: 'Identidad de marca', href: SERVICE_PAGES.brand.path }, { label: 'SEO local', href: '/#servicios' },
   ] },
   { title: 'Sitio', items: [
     { label: 'Cómo trabajo', href: '/#sobre' }, { label: 'Trabajos', href: '/#portfolio' },
@@ -24,7 +26,7 @@ const cols = [
         <p>Desarrollo web freelance para PyMEs argentinas. Sitios, e-commerce, sistemas a medida y chatbots con IA. Entrada baja y abono mensual.</p>
         <div class="footer-socials mono">
           <a class="link" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
-          <a class="link" href="https://www.instagram.com/selvadigital_creaciones/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a class="link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram ↗</a>
         </div>
       </div>
       {cols.map(col => <nav aria-label={col.title}><h2 class="mono">{col.title}</h2><ul>{col.items.map(item => <li><a href={item.href}>{item.label}</a></li>)}</ul></nav>)}
@@ -32,7 +34,7 @@ const cols = [
         <h2 class="mono"><a href="/#contacto">Contacto</a></h2>
       </div>
     </div>
-    <div class="footer-bottom mono"><p>© {new Date().getFullYear()} Selva Digital · Iguazú, Misiones, Argentina</p><span><a class="link" href="/condiciones">Condiciones</a> · <a class="link" href="/privacidad">Privacidad</a> · <a class="link" href="/portal">Portal clientes</a></span></div>
+    <div class="footer-bottom mono"><p>© {new Date().getFullYear()} Selva Digital · Puerto Iguazú, Misiones, Argentina</p><span><a class="link" href="/condiciones">Condiciones</a> · <a class="link" href="/privacidad">Privacidad</a> · <a class="link" href="/portal">Portal clientes</a></span></div>
   </div>
 </footer>
 <style>

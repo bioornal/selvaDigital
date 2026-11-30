@@ -1,0 +1,89 @@
+---
+import Layout from './Layout.astro';
+import WaIcon from '../components/ui/WaIcon';
+import { SITE_URL } from '../lib/constants';
+import { SERVICE_PAGES } from '../lib/service-pages';
+
+interface Props {
+  service: keyof typeof SERVICE_PAGES;
+  heading: string;
+  description: string;
+  intro: string;
+  cta: string;
+  contactUrl: string;
+  offers?: Record<string, unknown>;
+}
+
+const { service, heading, description, intro, cta, contactUrl, offers } = Astro.props;
+const current = SERVICE_PAGES[service];
+const site = Astro.site ?? new URL(SITE_URL);
+const url = new URL(current.path, site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: current.name,
+      description,
+      url,
+      provider: { '@id': new URL('/#person', site).href },
+      areaServed: { '@type': 'Country', name: 'Argentina' },
+      ...(offers && { offers }),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', site).href },
+        { '@type': 'ListItem', position: 2, name: current.name, item: url },
+      ],
+    },
+  ],
+};
+---
+
+<Layout title={`${heading} | Selva Digital`} description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <header class="section service-hero on-petrol">
+    <div class="wrap">
+      <nav class="service-crumb" aria-label="Ruta de navegación">
+        <a class="link" href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{current.name}</span>
+      </nav>
+      <h1 class="h2">{heading}</h1>
+      <p class="lede">{intro}</p>
+      <a class="btn btn-primary" href={contactUrl} target="_blank" rel="noopener noreferrer">
+        <WaIcon size={18} />{cta}
+      </a>
+    </div>
+  </header>
+  <div class="on-ice">
+    <div class="wrap service-information">
+      <div class="service-copy">
+        <slot />
+      </div>
+      <nav class="service-related rule" aria-label="Servicios relacionados">
+        {Object.entries(SERVICE_PAGES).filter(([key]) => key !== service).map(([, page]) => (
+          <a class="link" href={page.path}>{page.name}</a>
+        ))}
+        <a class="link" href="/#sobre">Conocé cómo trabajo</a>
+      </nav>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .service-hero { padding-block-start: max(calc(var(--header-h) + 28px), clamp(80px, 11vw, 168px)); }
+  .service-hero h1 { max-width: 20ch; margin: 0 0 24px; }
+  .service-hero .lede { color: var(--on-petrol-soft); max-width: 66ch; margin: 0 0 28px; }
+  .service-crumb { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 24px; font-size: var(--fs-small); }
+  .service-information { padding-block: clamp(48px, 8vw, 104px); }
+  .service-copy { max-width: 78ch; }
+  .service-copy :global(section + section) { margin-top: 40px; }
+  .service-copy :global(h2) { margin: 0 0 16px; }
+  .service-copy :global(p + p) { margin-top: 12px; }
+  .service-copy :global(ul), .service-copy :global(ol) { display: grid; gap: 8px; list-style: revert; padding-inline-start: 1.3em; }
+  .service-copy :global(p + ul), .service-copy :global(p + ol), .service-copy :global(ul + p) { margin-top: 16px; }
+  .service-related { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 48px; padding-top: 24px; }
+</style>

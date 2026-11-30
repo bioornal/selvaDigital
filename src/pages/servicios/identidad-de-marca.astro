@@ -1,0 +1,32 @@
+---
+export const prerender = true;
+
+import ServiceLayout from '../../layouts/ServiceLayout.astro';
+import { CONDICIONES, IDENTIDAD_MARCA, formatARS, linkIdentidadMarca } from '../../lib/pricing';
+---
+
+<ServiceLayout
+  service="brand"
+  heading="Identidad de marca para PyMEs"
+  description="Diseño la identidad visual de tu negocio: logo y variantes, paleta, tipografías y una guía de uso. Podés contratarla sola o junto con tu web."
+  intro="Soy Christian Speziali. Desde Selva Digital diseño identidades para PyMEs de toda Argentina. Empiezo por entender qué querés comunicar y después preparo una propuesta visual con logo, colores y tipografías que puedas aplicar de forma consistente."
+  cta="Consultar por mi marca"
+  contactUrl={linkIdentidadMarca()}
+  offers={{ '@type': 'Offer', price: IDENTIDAD_MARCA.precio, priceCurrency: 'ARS' }}
+>
+  <section aria-labelledby="entrega-marca">
+    <h2 id="entrega-marca" class="h3">Qué te entrego</h2>
+    <ol>{IDENTIDAD_MARCA.incluye.map(item => <li>{item}</li>)}</ol>
+    <p>La guía breve reúne las decisiones de la propuesta para que puedas volver a usarlas cuando prepares una pieza o compartas el logo con otra persona.</p>
+  </section>
+  <section aria-labelledby="precio-marca">
+    <h2 id="precio-marca" class="h3">Precio y orden de trabajo si también necesitás una web</h2>
+    <p>La identidad cuesta <strong>{formatARS(IDENTIDAD_MARCA.precio)} ARS por proyecto</strong>, sin abono. {CONDICIONES.unico.pago}</p>
+    <p>Podés contratarla sola. Si también me encargás la web, primero defino la identidad con vos y después la aplico al sitio. El importe de identidad se suma al alta de la web. El abono y el calendario de la web se rigen por el plan que elijas.</p>
+  </section>
+  <section aria-labelledby="alcance-marca">
+    <h2 id="alcance-marca" class="h3">Qué conviene traer a la primera charla</h2>
+    <p>Traé el nombre que usás, qué vendés, a quién le vendés y las piezas que ya tenés, como tu logo o catálogo. Así puedo ver qué decisiones conviene conservar y dónde hace falta un cambio.</p>
+    <p>Si necesitás naming, packaging o cartelería, te los cotizo aparte. El servicio se limita al proyecto de identidad visual y sus archivos finales. La gestión de redes y la creación recurrente de contenido quedan fuera del alcance.</p>
+  </section>
+</ServiceLayout>

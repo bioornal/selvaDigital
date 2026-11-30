@@ -3,6 +3,14 @@
     "devCommand": "npm run dev",
     "installCommand": "npm install",
     "framework": "astro",
+    "redirects": [
+      {
+        "source": "/:path*",
+        "has": [{ "type": "host", "value": "selva-digital.vercel.app" }],
+        "destination": "https://www.selvadigitalweb.com/:path*",
+        "permanent": true
+      }
+    ],
     "headers": [
       {
         "source": "/(.*)",

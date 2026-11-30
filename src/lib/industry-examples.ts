@@ -13,6 +13,7 @@ export interface IndustryExample {
   demoTitle: string;
   rows: [string, string][];
   action: string;
+  visual: { alt: string; height: number; position: string; generated?: true };
   /** Caso real (Impasto) en lugar de ejemplo conceptual. */
   realCase?: { text: string; linkText: string; href: string };
   link: { href: string; text: string };
@@ -29,6 +30,7 @@ export const INDUSTRY_EXAMPLES: IndustryExample[] = [
     demoTitle: 'Traslado desde el aeropuerto',
     rows: [['Fecha y horario', 'Llegada del vuelo'], ['Origen → destino', 'Aeropuerto → alojamiento'], ['Pasajeros', 'Cantidad de personas y equipaje']],
     action: 'Pedir cotización',
+    visual: { alt: 'Mercedes-Benz Sprinter blanca de pasajeros con una patente argentina ficticia de demostración', height: 1600, position: 'center 62%' },
     link: { href: '/#portfolio', text: 'Ver trabajos' },
   },
   {
@@ -41,6 +43,7 @@ export const INDUSTRY_EXAMPLES: IndustryExample[] = [
     demoTitle: 'Pedido para retiro o delivery',
     rows: [['Producto', 'Elegido del menú'], ['Variante', 'Tamaño y extras'], ['Entrega', 'Retiro o delivery con dirección']],
     action: 'Enviar pedido',
+    visual: { alt: 'Captura de la carta de Impasto Pizzería con sus variedades de pizza', height: 575, position: 'center' },
     realCase: {
       text: 'Esto lo hice en el sitio de',
       linkText: 'Impasto Pizzería',
@@ -58,6 +61,7 @@ export const INDUSTRY_EXAMPLES: IndustryExample[] = [
     demoTitle: 'Pedir una clase de prueba',
     rows: [['Actividad', 'Elegida de la grilla'], ['Franja', 'Mañana, tarde o noche'], ['Modalidad', 'Clase de prueba']],
     action: 'Solicitar clase de prueba',
+    visual: { alt: 'Espacio de entrenamiento con mancuernas y bancos junto a ventanas', height: 853, position: 'center 59%' },
     link: { href: '/#planes', text: 'Comparar planes web' },
   },
   {
@@ -70,6 +74,7 @@ export const INDUSTRY_EXAMPLES: IndustryExample[] = [
     demoTitle: 'Consultar precio y disponibilidad',
     rows: [['Producto', 'Rubro y artículo'], ['Medida', 'Según el catálogo'], ['Cantidad', 'Unidades o metros']],
     action: 'Pedir precio y disponibilidad',
+    visual: { alt: 'Ferretería de barrio ficticia con mostrador vidriado, pasillos y estantes llenos de fijaciones, herramientas, cables y accesorios de plomería', height: 720, position: 'center', generated: true },
     link: { href: '/#planes', text: 'Ver el plan de tienda online' },
   },
   {
@@ -82,6 +87,7 @@ export const INDUSTRY_EXAMPLES: IndustryExample[] = [
     demoTitle: 'Solicitar una primera consulta',
     rows: [['Área', 'Elegida de la lista'], ['Contacto', 'Teléfono o email'], ['Franja horaria', 'Mañana o tarde']],
     action: 'Solicitar primera consulta',
+    visual: { alt: 'Documentos y una lapicera sobre un escritorio de madera con luz natural', height: 847, position: 'center 56%' },
     link: { href: '/#planes', text: 'Comparar planes web' },
   },
 ];

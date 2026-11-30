@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { ChevronDown, Maximize2 } from 'lucide-react';
 import {
   ExpandableScreen,
@@ -9,6 +9,47 @@ import {
 import { INDUSTRY_EXAMPLES, type IndustryExample } from '../lib/industry-examples';
 
 type LinkHandler = (event: MouseEvent<HTMLAnchorElement>) => void;
+
+function ExampleVisual({ example }: { example: IndustryExample }) {
+  const image = `/visuals/rubros/${example.id}`;
+  const { alt, height, position } = example.visual;
+  return (
+    <figure className="industry-visual" data-real={example.realCase ? '' : undefined} data-industry={example.id}>
+      <picture>
+        {example.realCase && (
+          <source media="(max-width: 600px)" srcSet={`${image}-movil.webp`} width={780} height={580} />
+        )}
+        <img
+          src={`${image}-640.webp`}
+          srcSet={`${image}-640.webp 640w, ${image}-1280.webp 1280w`}
+          sizes="(min-width: 1040px) 960px, 92vw"
+          width={1280}
+          height={height}
+          alt={alt}
+          style={{ '--industry-visual-position': position } as CSSProperties}
+          decoding="async"
+        />
+      </picture>
+      {example.id === 'turismo' && (
+        <span className="industry-demo-plate" aria-hidden="true">
+          <span>ARGENTINA</span>
+          <strong>DEMO 00</strong>
+        </span>
+      )}
+      {example.realCase ? (
+        <figcaption className="industry-visual-credit mono">Captura real de Impasto</figcaption>
+      ) : (
+        <figcaption className="industry-visual-overlay on-petrol">
+          <span className="mono">Demo conceptual · {example.visual.generated ? 'Imagen generada' : 'Foto de stock'}</span>
+          <strong aria-hidden="true">{example.demoTitle}</strong>
+          <dl aria-hidden="true">{example.rows.map(([label, value]) => (
+            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+          ))}</dl>
+        </figcaption>
+      )}
+    </figure>
+  );
+}
 
 function ExampleBody({
   example,
@@ -125,6 +166,7 @@ function ExampleRow({ example }: { example: IndustryExample }) {
       <ExpandableScreenContent labelledBy={titleId}>
         <div className="industry-screen-body">
           <h3 id={titleId} className="h3 industry-screen-title">{example.title}</h3>
+          <ExampleVisual example={example} />
           <ExampleBody example={example} idPrefix="screen-" onLinkClick={handleLink} />
         </div>
       </ExpandableScreenContent>

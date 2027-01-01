@@ -17,10 +17,10 @@ export const IMG = {
   iguazuFalls: 'v1795891220/SelvaDigital/web/portfolio-iguazufalls-v4.png',
   recetario: 'v1795891046/SelvaDigital/web/portfolio-recetario.png',
   fogon: 'v1794783869/SelvaDigital/web/portfolio-fogon.webp',
-  aruma: 'v1795891201/SelvaDigital/web/portfolio-aruma-v2.png',
+  aruma: 'v1798808656/SelvaDigital/web/portfolio-aruma-v3.png',
   megamuebles: 'v1778503357/SelvaDigital/Mega_ospdo9.png',
   megabot: 'v1778503356/SelvaDigital/Megabot_jczmp3.png',
-  socialCore: 'v1779842341/SelvaDigital/4ee423a3-f907-4d6e-9800-1ef9b4a7330e.png',
+  iguazuLink: 'v1798808647/SelvaDigital/web/portfolio-iguazulink.png',
   vip: 'v1778505330/SelvaDigital/Vip_vvshcm.png',
 } as const;
 
